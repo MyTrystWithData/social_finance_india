@@ -1,0 +1,11 @@
+project:
+  type: website
+  output-dir: docs
+  execute-dir: project
+
+website:
+  title: "The Future of Social Finance beyond CSR"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Report

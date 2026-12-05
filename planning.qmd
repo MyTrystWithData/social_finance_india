@@ -1,0 +1,27 @@
+**The Real Policy Shock Already Inside Your Dataset**
+
+- In January 2021 (effective FY 2021–22), the Ministry of Corporate Affairs (MCA) amended India's CSR Rules with 2 concrete regulatory changes:
+
+    - *Strict Carry-Forward & Unspent Account Mandate*: Unspent CSR funds could no longer just be explained away in board reports; firms had to transfer unspent amounts to a dedicated Unspent CSR Account (for ongoing projects) or a Schedule VII Government Fund within 6 months, backed by monetary penalties.
+
+    - *Mandatory Impact Assessment Threshold*: Firms with an average CSR obligation of ₹10 crore or more (prescribed_csr_expenditure_rs_lacs >= 1000) became legally required to hire independent agencies to conduct formal impact assessments for projects of ₹1 crore+.
+
+**How This Gives us a Clean Policy Question & Recommendation**
+
+- We can test the 2021 CSR Compliance & Accountability Reform using the exact same 6-step Whole Game (@book) workflow.
+
+**Causal Question (Step 1)**:
+
+Did the 2021 MCA CSR enforcement reform (post-2021 regime vs. pre-2021 regime) causally increase the probability that eligible Indian firms achieve full CSR compliance ($\ge 100\%$ of prescribed spend), after adjusting for firm profitability, industry composition, and multi-state project footprint?
+
+Why Weighting (propensity) Is Needed Here:
+
+- The number of reporting firms in the portal dropped in 2022–2023 (4,143 and 3,630 rows vs. 12,769 in 2020) — meaning the types of companies appearing in the post-2021 dataset might skew larger or toward different industries than the pre-2021 sample. 
+
+- Propensity score weighting (ATT) balances the pre-2021 and post-2021 firm samples on log_profit, industry, and multi_state scope so we aren't fooled by sample composition changes!
+
+How It Leads Directly to a Policy Suggestion:
+
+- If compliance rises significantly post-2021 (especially among smaller eligible firms): It proves that shifting from "comply-or-explain" to mandatory unspent-fund escrow rules works—supporting your capstone recommendation for stricter Outcome Accountability & Governance Ratings.   
+
+- If compliance rises only among large firms ($\ge ₹10\text{ crore}$ obligation) while smaller firms lag: It shows that compliance costs and administrative red tape disproportionately burden mid-sized firms—directly supporting your capstone proposal for simplified regulatory sandboxes and standardized impact-assessment toolkits for smaller corporates. 

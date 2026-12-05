@@ -1,0 +1,13 @@
+.Rproj.user/
+.Rhistory
+.RData
+.quarto/
+*_files/
+data/raw/*.xlsx
+data/raw/*.xls
+data/raw/*.csv
+R_library/
+renv/library/
+
+.Renviron
+.Renviron

@@ -6,8 +6,6 @@ project:
     - index.qmd
     - report/*.qmd
     - references.qmd
-  post-render:
-    - powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/rewrite_cite_links.ps1
 
 website:
   title: "Social Finance in India"

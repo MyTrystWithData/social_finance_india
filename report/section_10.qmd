@@ -1,0 +1,261 @@
+---
+title: "10. Causal Inference Analysis"
+subtitle: "Self-directed extension: A Six-Step Check on Whether CSR Rule Changes Actually Shift Spending"
+format:
+  html:
+    theme: litera
+    css: styles.css
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-summary: "Show R Code"
+    smooth-scroll: true
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+library(tibble)
+library(dplyr)
+library(ggplot2)
+library(knitr)
+
+has_fixest    <- requireNamespace("fixest", quietly = TRUE)
+has_sensemakr <- requireNamespace("sensemakr", quietly = TRUE)
+if (has_fixest) library(fixest)
+```
+
+
+Looking at charts tells us what happened over time, like CSR spending rising or flowing mostly to certain states. To know if a **policy change** actually *caused* a shift—rather than bigger company profits or the economy growing on its own—we will walk through six simple steps. This framework is inspired by the work of Malcolm Barrett, Lucy D’Agostino McGowan, and Travis Gerke in [*Causal Inference in R*, Chapter 2: "The Whole Game"](https://www.r-causal.org/chapters/02-whole-game). The steps are:
+
+## 10.1 Specify a Causal Question
+
+First, we ask a clear "what if" question about a specific change:
+
+* **Who we are studying:** Eligible & NSE-listed companies in our 2014–2023 CSR dataset.
+* **What changed:** The 2020–2021 CSR rule updates (impact assessment rules and clarifying local-area spending).
+* **What we measure:** How much companies spend on CSR, whether they spend more than required, or where the money goes (like less-served states).
+* **The core question:** Did companies spend or allocate CSR differently *because* of the rule change, compared to what they likely would have done without it?
+
+::: {.callout-note title="Why This Matters"}
+Spending can go up just because a company had a good profit year. A causal question helps separate the effect of the rule itself from normal business growth.
+:::
+
+## 10.2 Draw Our Assumptions Using a Causal Diagram
+
+Before running any math, we draw a simple map (a causal diagram) of what affects what. Arrows show which way influence flows.
+
+* **Company size and profits:** Bigger, more profitable companies naturally have bigger CSR budgets and may react differently to rules than smaller ones.
+* **Past CSR habits and location:** A company's headquarters state, industry, and past giving habits shape both how it responds to rules and where money goes.
+* **Year-to-year events:** Big events in a given year (like COVID-19 in 2020–21) affect almost all companies at once, so we separate year effects from the rule change itself.
+
+```{r sec10-dag-diagram, fig.height=4.8}
+dag_nodes <- tribble(
+  ~name,                        ~x,   ~y,   ~role,
+  "Company Size &\nProfits",     1.0,  2.2,  "Other Factor",
+  "Past CSR &\nHQ State",       1.0,  1.0,  "Other Factor",
+  "CSR Rule\nChange",           2.2,  1.2,  "What Changed",
+  "Year / Economy\nEvents",      3.4,  2.4,  "Other Factor",
+  "CSR Spending\nor Allocation", 3.4,  1.2,  "Outcome"
+)
+
+dag_edges <- tribble(
+  ~x,   ~y,   ~xend, ~yend, ~path_kind,
+  1.22, 2.12, 1.98,  1.32,  "Background link",
+  1.22, 2.20, 3.18,  1.32,  "Background link",
+  1.22, 1.05, 3.18,  1.18,  "Background link",
+  2.20, 1.38, 3.18,  1.22,  "Main effect we want to check",
+  3.40, 2.22, 3.40,  1.42,  "Background link"
+)
+
+ggplot() +
+  geom_segment(
+    data = dag_edges,
+    aes(x = x, y = y, xend = xend, yend = yend, linetype = path_kind),
+    arrow = arrow(length = unit(0.25, "cm"), type = "closed"),
+    color = "#334155",
+    linewidth = 0.9
+  ) +
+  geom_label(
+    data = dag_nodes,
+    aes(x = x, y = y, label = name, fill = role),
+    color = "white",
+    fontface = "bold",
+    size = 3.3,
+    label.padding = unit(0.45, "lines")
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Other Factor" = "#475569",
+      "What Changed" = "#FA4616",
+      "Outcome"      = "#0F766E"
+    ),
+    name = "Role"
+  ) +
+  scale_linetype_manual(
+    values = c(
+      "Main effect we want to check" = "solid",
+      "Background link"              = "dashed"
+    ),
+    name = "Arrow Meaning"
+  ) +
+  xlim(0.45, 4.0) +
+  ylim(0.55, 2.85) +
+  labs(
+    title = "Figure 13: Simple Causal Map for CSR Rule Changes",
+    x = NULL,
+    y = NULL
+  ) +
+  theme_minimal(base_size = 12, base_family = "Segoe UI") +
+  theme(
+    axis.text = element_blank(),
+    panel.grid = element_blank(),
+    plot.title = element_text(hjust = 0.5, face = "bold")
+  )
+```
+
+*Note: The solid arrow is the effect we want to measure; the dashed arrows are other influences we account for so they don't confuse the picture.*
+
+## 10.3 Model Our Assumptions
+
+Next, we put those assumptions into a statistical model so we can compare companies while accounting for differences in company traits and years:
+
+* **Compare within the same company and year:** Using fixed effects lets us compare a company against its own usual pattern while also accounting for what happened across the whole country in each financial year.
+* **Account for company differences:** Including baseline company traits helps make sure we are comparing like with like.
+* **Group uncertainty properly:** Because the same company appears across multiple years, we group standard errors by company (or state) so we don't pretend we have more independent evidence than we really do.
+
+```{r sec10-model-spec}
+panel_candidates <- c(
+  "../data/csr_master_panel.csv",
+  "data/csr_master_panel.csv"
+)
+existing_panel <- panel_candidates[file.exists(panel_candidates)]
+
+model_ready <- length(existing_panel) > 0 && has_fixest
+
+if (model_ready) {
+  csr_panel <- read.csv(existing_panel[1], stringsAsFactors = FALSE)
+  # Once your column names are set, a model looks like:
+  # m_twfe <- feols(outcome ~ treated_post + firm_controls | firm_id + fy, data = csr_panel, cluster = ~firm_id)
+  # summary(m_twfe)
+}
+```
+
+*Model note: Once the exact column names are plugged in, this code runs a standard fixed-effects regression in R.*
+
+## 10.4 Diagnose Our Models
+
+Before trusting any result, we check if anything in the data could trip up the model:
+
+* **Check before the rule changed:** Did the groups we are comparing already follow similar trends *before* the rule change? If they were already diverging earlier, we shouldn't blame the later rule.
+* **Check blank cells (`NA` vs. `0`):** In raw filings, a blank cell means information wasn't reported (`NA`), not necessarily zero rupees. We check whether treating blanks as `NA` or `0` changes the story.
+* **Check multi-state splits:** When a project spans more than one state and we split the amount evenly across states, we check if that assumption changes the takeaway.
+
+```{r sec10-diagnostics-table}
+diag_tbl <- tribble(
+  ~Check, ~`Plain-English Meaning`, ~`What We Do If There Is an Issue`,
+  "Trends Before the Rule",
+  "Did groups move together before the change?",
+  "Check earlier years and adjust the comparison",
+  "Blank Cells (NA vs. 0)",
+  "Does treating missing info as NA vs. 0 change results?",
+  "Compare both ways openly instead of hiding blanks",
+  "Multi-State Splits",
+  "Does splitting multi-state money evenly skew state numbers?",
+  "Test alternative ways of handling multi-state projects",
+  "Repeated Company Years",
+  "Are we accounting for multi-year patterns within each firm?",
+  "Cluster standard errors by firm or state"
+)
+
+make_diag_table <- function(df) {
+  if (requireNamespace("reactable", quietly = TRUE)) {
+    reactable::reactable(
+      df,
+      sortable = TRUE,
+      striped = TRUE,
+      highlight = TRUE,
+      compact = FALSE,
+      pagination = FALSE,
+      bordered = FALSE
+    )
+  } else {
+    knitr::kable(df)
+  }
+}
+
+make_diag_table(diag_tbl)
+```
+
+## 10.5 Estimate the Causal Effect
+
+Once the checks look reasonable, we read off the main result:
+
+* **Size and direction:** Did the rule change push spending or allocation up, down, or barely move it at all?
+* **Range of uncertainty:** How wide is the margin of error around that number?
+* **Real-world meaning:** Even if a change is statistically noticeable, is it big enough to matter compared to India's overall social funding needs?
+
+```{r sec10-estimate-placeholder}
+# Once your model `m_twfe` is fitted:
+# broom::tidy(m_twfe, conf.int = TRUE)
+```
+
+*Result note: This space is ready to display the final estimated effect and confidence interval once the model runs on your cleaned data.*
+
+## 10.6 Conduct Sensitivity Analysis on the Effect Estimate
+
+Finally, we ask: *"How strong would a hidden factor have to be to prove us wrong?"*
+
+* **Hidden factors:** Maybe something we couldn't measure directly—like a board's attitude toward social impact—influenced both the outcome and our comparison. Sensitivity checks show how big that hidden factor would need to be to flip our conclusion.
+* **Different time windows or rules:** We test whether the result still holds if we drop unusual years (like pandemic years) or tweak how we handle missing data.
+* **Clear takeaway:** If the finding holds up under reasonable stress tests, we can cite it with confidence; if it is fragile, we say so plainly.
+
+```{r sec10-sensitivity-placeholder}
+# Once `m_twfe` and `sensemakr` are ready:
+# if (has_sensemakr && exists("m_twfe")) {
+#   sens_out <- sensemakr::sensemakr(model = m_twfe, treatment = "treated_post")
+#   summary(sens_out)
+# }
+```
+
+::: {.callout-note title="Bottom Line"}
+Good causal analysis doesn't just spit out a number—it states assumptions in the open, checks for data traps like missing values, and shows how much trust the finding deserves.
+:::
+
+## Rough Logic
+
+At the heart of causal inference is a clear "what if" question: if a specific policy or rule had not happened, what would have happened to the outcome we care about?
+
+In our study of India's social finance landscape—where public spending leaves a large SDG funding gap and CSR carries known limits like local-area bias, uneven regional spread, and light impact tracking—we can frame our causal question around the 2020–2021 CSR regulatory shifts (such as stricter rules around unspent funds, updated impact-assessment rules, and the 2021 clarification on local-area spending) across eligible companies in our 2014–2023 panel.
+
+Core Pieces of the Causal Question
+Units (Who we are observing): CSR-eligible companies observed across financial years from FY 2014–15 to FY 2022–23 in the cleaned MCA / NSE dataset (keeping in mind that non-eligible companies and unlisted/private-only CSR outside this scope are not part of this specific sample).
+
+Treatment / Policy Shift (What changed): Exposure to the 2020–2021 CSR rule tightening and policy clarifications—for example, rules pushing tighter accountability on unspent amounts, formalizing impact assessment requirements for qualifying outlays, and clarifying that companies do not have to restrict spending strictly to their immediate local area. (Because "2020–2021" bundles a few closely timed rule updates, being explicit about which exact rule or comparison group we test is critical.)
+
+Outcomes (What we want to see if it moved): We can look at three practical outcomes that connect directly to the rest of your report:
+
+Spending intensity / compliance: Whether companies increased actual CSR expenditure or moved closer to / beyond their prescribed 2% obligation ("going the extra mile").
+
+Geographic spread: Whether CSR funds became less concentrated in headquarters states or major western/southern hubs and flowed more toward underserved regions or Aspirational Districts.
+
+Project scope: How multi-state ("PAN India") vs. single-state allocations shifted after the local-area clarification.
+
+Counterfactual & Estimand (What we are really trying to measure): For companies affected by the rule change, what was the average difference between their actual post-reform outcome and what their outcome would have been in those same years if the rule change had not taken effect?
+
+Key Assumptions & Potential Pitfalls to Flag Right at Step 1
+Timing & overlap with COVID-19 (FY 2020–21 and FY 2021–22): The 2020–2021 rule changes happened right around the COVID-19 shock. Company profits, business operations, and urgent relief spending all moved at the same time—so we have to be careful not to credit a rule change for a pandemic spike or dip, or blame a rule change for a downturn caused by the economy.
+
+Bundled vs. single treatment: Treating "the 2020–2021 rules" as one single switch is easy to explain, but different rules hit different firms differently (for instance, impact assessment thresholds apply to larger CSR budgets/projects, whereas unspent-fund or local-area rules affect broader compliance and geography).
+
+Data quirks already in the panel: Blank cells in raw filings (NA), firms treated as 0 when data was unavailable, and equal splits across states for multi-state projects all shape how an outcome is measured—so our causal question should state clearly which outcome definition is primary and which is a check.
+
+No spillover / interference assumption (SUTVA at a high level): When one company shifts CSR toward a state or theme, does that change behavior or opportunities for other firms in our comparison group? In geographic or market settings, spillovers are worth keeping in mind.
+
+## Draft para
+
+To test whether India’s 2020–2021 CSR regulatory updates—including tighter accountability around unspent funds, revised impact-assessment rules, and the 2021 clarification on local-area spending—genuinely shifted corporate giving behavior rather than merely riding broader economic or profit cycles, we start by defining a clear causal question over our 2014–2023 panel of CSR-eligible companies. Specifically, we ask: For companies exposed to the 2020–2021 rule regime, how did their CSR spending, above-mandate ("extra mile") contributions, and geographic or multi-state allocation change compared to what would have happened in the absence of those rule changes? Pinning down the exact units, treatment window, counterfactual, and potential overlap with pandemic-era shocks upfront keeps the analysis focused and honest before we draw our causal map in the next step.
+

@@ -1,0 +1,116 @@
+---
+title: "9. Policy Recommendations"
+subtitle: "Actionable Short-Term and Long-Term Reforms for CSR and Development Impact Bonds"
+format:
+  html:
+    theme: litera
+    css: styles.css
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-summary: "Show R Code"
+    smooth-scroll: true
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+library(tibble)
+library(knitr)
+
+has_reactable <- requireNamespace("reactable", quietly = TRUE)
+if (has_reactable) library(reactable)
+
+make_policy_table <- function(df) {
+  if (has_reactable) {
+    reactable(
+      df,
+      sortable = FALSE,
+      filterable = FALSE,
+      striped = TRUE,
+      highlight = TRUE,
+      compact = FALSE,
+      pagination = FALSE,
+      bordered = FALSE,
+      columns = list(
+        `Short-Term` = colDef(
+          html = TRUE,
+          minWidth = 340,
+          style = list(verticalAlign = "top", lineHeight = "1.65")
+        ),
+        `Long-Term` = colDef(
+          html = TRUE,
+          minWidth = 340,
+          style = list(verticalAlign = "top", lineHeight = "1.65")
+        )
+      )
+    )
+  } else {
+    kable(df)
+  }
+}
+```
+
+
+To bridge India’s social sector financing gap and improve the equity, accountability, and impact orientation of capital flows, policy reforms must sequence immediate institutional fixes with deeper structural incentives across both traditional CSR and emerging impact instruments.
+
+## 9.1 CSR
+
+```{r sec9-csr-recommendations}
+csr_rec_tbl <- tribble(
+  ~`Short-Term`, ~`Long-Term`,
+  paste0(
+    "<b>Improved Accountability and Transparency:</b><br>",
+    "2 steps required here are:<br>",
+    "a) Government funding/support for developing standardized benchmarking tools to measure CSR’s impact across major sectors,<br>",
+    "b) Develop or officially endorse a standardized framework or set of methodologies for CSR impact assessments to ensure consistency and comparability across companies."
+  ),
+  paste0(
+    "<b>Inclusion in Corporate Governance Ratings:</b><br>",
+    "As the mandated impact assessments mature and get standardised, incorporate CSR performance and impact (independently evaluated) into corporate governance ratings, which can then influence investor decisions and credit ratings."
+  ),
+  paste0(
+    "<b>Nationally recognise equitable impact:</b><br>",
+    "On the lines of National Film Awards, National Creators Awards etc. designed for the private sector, a low-cost but highly effective solution for the government is to launch National CSR Awards, a prestigious, high-profile awards from the President/PM for exemplary CSR projects that illustrate proven impact that is regionally equitable."
+  ),
+  paste0(
+    "<b>Link CSR and DIBs:</b><br>",
+    "a) As DIBs mature, allow corporates to deploy CSR as outcome payments in DIBs, providing a clear legal pathway to engage in outcome-based financing.<br>",
+    "b) Companies dread bureaucratic red tape. So, <u>a creative incentive</u> in the form of ease of doing business certificate can be given to companies taking DIB initiative, so that their regulatory processes can be expedited in selected areas."
+  )
+)
+
+make_policy_table(csr_rec_tbl)
+```
+
+## 9.2 DIBs
+
+```{r sec9-dib-recommendations}
+dib_rec_tbl <- tribble(
+  ~`Short-Term`, ~`Long-Term`,
+  paste0(
+    "<b>Increase awareness and bring structure:</b><br>",
+    "NITI Aayog / NIPFP should develop a toolkit to assist government in understanding the new finance tool and their readiness for DIB. Given a fundamental change in the financial structure from outputs-focused to outcomes-focused, the toolkit can enable discussions on budgets and other modalities across various levels and ministries. Skill India Impact Bond can serve as the base for further discussions.<br>",
+    "Interestingly, introduction of Gender Budgeting in Union Budget (FY 2005-06) required NIPFP to develop a toolkit and guidelines for various ministries and states [@nipfp2003]. A similar process should be followed for DIBs."
+  ),
+  paste0(
+    "<b>Set up Fund-of-Funds:</b><br>",
+    "DIBs, by their very nature, have high transactions costs. To reduce these costs, the concept of Fund-of-Funds (FoF) can be introduced as it has been done in the Startup policy of India to encourage growth of startups. FoF for DIBs will result in better management of multiple DIBs or DIBs in successive rounds, thus reducing the transaction costs. Moreover, the government itself can become the outcome funder or risk investor (like NSDC in Skill India Impact Bond) for multiple projects while attracting other players."
+  ),
+  paste0(
+    "<b>Establish sandbox:</b><br>",
+    "Establishing a regulatory and financial sandbox for testing DIBs could help develop the proper bond structure, allowing it to grow faster and in a more organized way in the country. In this context, the fintech revolution in India has been enabled by the creation of such “Regulatory Sandboxes” by the RBI [@ettech2024]."
+  ),
+  paste0(
+    "<b>Risk mitigation:</b><br>",
+    "a) On the lines of Credit Guarantee Fund Trust for MSME, the government can create a small guarantee fund to absorb initial losses for DIB investors. This will significantly de-risk upfront investments and attract more private capital towards measurable outcomes.<br>",
+    "b) Also, this fund can start with sectors identified as national priorities and later expanded to other sectors (similar to expansion of CSR’s Schedule VII activities)."
+  )
+)
+
+make_policy_table(dib_rec_tbl)
+```
+

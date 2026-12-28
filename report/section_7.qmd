@@ -1,0 +1,109 @@
+---
+title: "7. Innovative Finance Instruments – Social Stock Exchange (SSE)"
+subtitle: "Global Evolution, India's Dual-Exchange Model, Early Milestones, and Policy Hurdles"
+format:
+  html:
+    theme: litera
+    css: styles.css
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-summary: "Show R Code"
+    smooth-scroll: true
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+library(tibble)
+library(knitr)
+
+has_reactable <- requireNamespace("reactable", quietly = TRUE)
+if (has_reactable) library(reactable)
+
+make_report_table <- function(df, page_size = 10) {
+  if (has_reactable) {
+    reactable(
+      df,
+      sortable = TRUE,
+      filterable = nrow(df) > 8,
+      striped = TRUE,
+      highlight = TRUE,
+      compact = TRUE,
+      defaultPageSize = page_size,
+      bordered = FALSE
+    )
+  } else {
+    kable(df)
+  }
+}
+```
+
+
+## 7.1 Introduction
+
+The Union Finance Minister formally floated the idea of a Social Stock Exchange (SSE) in India in her 2019-20 budget speech [@pib2019]. As the minister shared, the aim was to democratise capital markets, particularly for organisations geared towards social impact, thereby simplifying their ability to secure funding. In recent times, India’s social sector has been receiving funds through various sources, such as CSR, DIBs, philanthropy, and crowdfunding. SSE envisages bringing together these diverse channels on a common platform and introducing standardised frameworks in reporting and outcome measurement. SSE creates a channel for the risk capital (venture or commercial capital) to social enterprises (not-for-profits and Section 8 companies) via special funding structures.
+
+## 7.2 Evolution
+
+SSEs are still in their nascent stage of evolution. They came into existence less than 2 decades ago. The first SSE was introduced in Brazil in 2003 [@agarwal2024]. Afterwards, many countries came forward with their versions of SSEs, like the United Kingdom, South Africa, Canada, Singapore, Portugal, Jamaica, and India [@agarwal2024]. Presently, only 4 out of these 7 SSEs – Canada, Singapore, Jamaica, and India – are still active, while rest of the 3 are involved in discussions to improve it before relaunching [@mehra2023].
+
+An important learning from different SSEs worldwide has been that countries focusing soleley on not-for-profit organsations have seen their exchanges struggle to sustain. At the same time, those catering to the for-profits tend to have more longevity [@ilss2024]. Many other such learnings has been noted by the India’s Technical Group on Social Stock Exchange (SSETG) in its 2021 report. Based on this report, they devised the operational guidelines tailored to the Indian context, and the Bombay Stock Exchange started SSE in December 2022.
+
+## 7.3 India’s SSE
+
+Some of the unique features of India’s SSE are (SEBI, 2022):
+
+i. Leveraging Established Institutions: The SSE operates as a division of both BSE and NSE rather than as an independent organisation like in other countries.
+
+ii. Promoting Inclusivity: The SSE allows the listing of both non-profit and for-profit entities. This dual approach will create a more inclusive and robust ecosystem.
+
+iii. Defining Standards: SEBI has defined clear criteria to identify social enterprises, along with necessary disclosures to promote transparency.
+
+iv. Capacity Building Fund: A fund (INR 100 crores) specifically created for raising awareness and capacity building of NGOs and other stakeholders has been created.
+
+v. Transparent Donation Instruments: These are donations that are made credible and transparent through the exchange, offering no interest or principal return (Zer-Coupon, Zero-Principal), which boosts transparency and trust in charitable contributions.
+
+vi. Social Impact Assessors: Formerly known as social auditors, these experts evaluate the annual impact reports of listed organizations. They complete a specialized training program to qualify for their roles.
+
+```{r sec7-sse-features-table}
+#| echo: false
+sse_snapshot_tbl <- tibble(
+  Feature = c(
+    "Exchange Architecture",
+    "Eligible Entities",
+    "Standards & Disclosures",
+    "Capacity Building Fund",
+    "Donation Instrument",
+    "Impact Verification"
+  ),
+  `Design / Milestone in India’s SSE` = c(
+    "Operates as a division of BSE and NSE rather than a standalone exchange",
+    "Supports both non-profit and for-profit social enterprises (incl. Section 8 / NPOs)",
+    "SEBI eligibility criteria and standardized disclosure requirements",
+    "INR 100 crore fund for NGO and ecosystem capacity building",
+    "Zero-Coupon, Zero-Principal (ZCZP) transparent donation instruments",
+    "NISM-trained & certified Social Impact Assessors (formerly social auditors)"
+  )
+)
+
+make_report_table(sse_snapshot_tbl, page_size = 6)
+```
+
+India had its first-ever listing on the SSE in December 2022 when SGBS Unnati Foundation was listed on this new platform. This Bengaluru-based not-for-profit organization (NPO) secured nearly INR 2 crore from high net-worth individuals [@economictimes2024]. Since then, 81 social entities have registered on NSE and 57 on BSE, making it a total of 138 entities till January 2025 [@nse2025; @bse2025]. While some critics have expressed concerns about the pace of growth, Mr R Balasubramaniam, who leads SEBI’s technical committee for the SSE, has noted that the exchange is intentionally designed for gradual progress. He stated that achieving 25 non-profits listed by the end of FY24 would signify success for the social stock exchange [@forbesindia2023], a sentiment I wholeheartedly share. Over the last decade, working across sectors and various roles, I have learned that social innovations require patience and persistence to succeed. In fact, Mr Amit Chandra, a member of the same technical committee, remarks that in the future every individual who holds a demat account could become an investor in SSE, their number estimated to be 11 crores [@forbesindia2023].
+
+It is also noteworthy that besides NPOs, government institutions like NSDC and for-profit social enterprises like United Way India are also registered on it, demonstrating SSE’s crucial role in the broader picture of adequate social financing required for India to achieve SDG 2030.
+
+## 7.4 Advantages & Challenges
+
+Some clear advantages for any entity registered on SSE include credibility and the visibility. Registration on SSE happens only after a stringent due process. Even if the entity does not raise money through this instrument, other types of donors (like CSR, philanthropists, and impact investors) appreciate this compliance rigour. From a donor perspective, SSE expands fundraising avenues and increases donors’ exposure to diverse organisations. Moreover, social auditors undergo training and certification by the National Institute of Securities Markets (NISM) to evaluate the social impact of the project funded through the SSE. This step gives confidence to the donors in the project's deliverables and expected outcomes.
+
+Another advantage India has over other countries’ SSE is that the government is committed to the initiative and has adequately planned its gradual growth as seen in the SEBI report. In contrast, the government’s intent was unclear in other countries, and many launches happened during market emergencies. Another differentiator is that the design of the SSE model in India was done with inputs from a range of stakeholders. In contrast, other countries approached it with the conventional regulatory mindset.
+
+Despite these benefits, SSE does face particular hurdles. One significant issue is that donations made to the SSE are not tax-deductible for contributors (like 80G concessions). Introducing tax deductions for donations could motivate more people to get involved, thereby boosting the attractiveness of the SSE. [@ilss2024]. The second challenge is that corporates cannot take the route of CSR to invest in SSE [@ilss2024]. Thirdly, from a research perspective for future improvements, the existing literature and analysis on SSEs and their long-term effects on civil society are insufficient and lack depth as this instrument is in its nascent stage. Most studies so far have been done from the lens of impact investors, leaving a significant gap in understanding the broader implications of SSEs. However, the author is optimistic that these limitations can be overcome as this instrument matures gradually as planned by the technical working group of SEBI.
+
+::: {.callout-note title="Takeaway on India’s SSE"}
+India’s SSE pairs established exchange infrastructure, dual NPO/for-profit inclusion, ZCZP instruments, and NISM-certified impact assessors with deliberate, phased scaling—though tax deductibility (80G-style), CSR eligibility rules, and deeper civil-society research remain key levers ahead.
+:::

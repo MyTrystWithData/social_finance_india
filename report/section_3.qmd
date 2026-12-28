@@ -1,0 +1,99 @@
+---
+title: "3. Methodology & Data"
+subtitle: "Research Design, Multi-Source Data Pipeline, and Mixed-Methods Framework"
+format:
+  html:
+    theme: litera
+    css: styles.css
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-summary: "Show R Code"
+    smooth-scroll: true
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+library(tibble)
+library(knitr)
+
+has_reactable <- requireNamespace("reactable", quietly = TRUE)
+if (has_reactable) library(reactable)
+
+make_report_table <- function(df, page_size = 10) {
+  if (has_reactable) {
+    reactable(
+      df,
+      sortable = TRUE,
+      filterable = nrow(df) > 8,
+      striped = TRUE,
+      highlight = TRUE,
+      compact = TRUE,
+      defaultPageSize = page_size,
+      bordered = FALSE
+    )
+  } else {
+    kable(df)
+  }
+}
+```
+
+
+::: {.callout-note title="Main Research Question"}
+Why should social enterprises, particularly non-profits, opt for emerging funding channels beyond traditional CSR support o scale their proven social programs?
+:::
+
+### Overview of Sub-Questions & Methods
+
+```{r sec3-matrix-table}
+sq_overview <- tibble(
+  Sub_Question = c(
+    "SQ 1: Traditional channels & CSR vs. social sector spend",
+    "SQ 2: Emerging financing trends for non-profits",
+    "SQ 3: Role of DIBs & SSE vs. traditional funding"
+  ),
+  Primary_Sources = c(
+    "OECD, Union Budgets, Economic Survey, MCA CSR Portal (2014–2023)",
+    "Global Impact Investing Network (GIIN), DIB & SSE literature",
+    "Education DIB case study & global/Indian impact initiatives"
+  ),
+  Approach = c(
+    "Data harmonization in R + quantitative trend analysis in Excel",
+    "Mixed methods, Excel analysis, & comparative assessment (CSR, DIBs, SSE)",
+    "Qualitative method: case studies & comparative potential analysis"
+  )
+)
+
+make_report_table(sq_overview, page_size = 5)
+```
+
+### Detailed Design by Sub-Question
+
+::: {.panel-tabset}
+
+#### SQ 1: CSR & Social Expenditure
+
+* **Sub-research question:** What are the hits and misses of the traditional channels of non-profit financing—particularly Corporate Social Responsibility (CSR)—in the context of social sector expenditures?
+* **Data and analysis required:** Data on social sector expenditures from OECD, Union Budgets, Economic Survey, and related sources, alongside CSR data from the Ministry of Corporate Affairs (MCA) dedicated CSR portal covering 2014 (when CSR was legally mandated) to 2023. The analysis identifies expenditure needs and CSR gaps by examining relevant trends.
+* **Method:** (1) Extract social sector expenditure data from respective sources; (2) build a panel dataset of CSR fund flows (2014–2023) in R from scattered year-wise files with inconsistent formatting; and (3) conduct quantitative trend analysis in Excel.
+
+#### SQ 2: Emerging Financing Trends
+
+* **Sub-research question:** What are the emerging trends in the financing options for non-profits?
+* **Data and analysis required:** Data on impact investing and social impact bonds from the Global Impact Investing Network (GIIN), analyzed to identify emerging trends in Development Impact Bonds (DIBs) and the Social Stock Exchange (SSE).
+* **Method:** Mixed-methods approach where quantitative data is constrained, combining Microsoft Excel and conceptual analysis of DIBs and SSE with a comparative evaluation of CSR, DIBs, and SSE.
+
+#### SQ 3: DIBs & SSE vs. Traditional Channels
+
+* **Sub-research question:** What role do innovative financial instruments like Development Impact Bonds and Social Stock Exchange play in contrast to traditional funding channels?
+* **Data and analysis required:** Analysis of an education DIB case study alongside other examples of successful initiatives by non-profits and institutions in India and globally.
+* **Method:** Qualitative case-study and comparative analysis evaluating the potential, progress, and advantages of these emerging financing channels.
+
+:::
+
+::: {.callout-tip title="Methodological Note & Causal Extension"}
+Cleaning scattered multi-year MCA filings in R laid the groundwork for both the descriptive trends in Part I and the six-step causal inference extension on the 2021 CSR enforcement reform in Part II.
+:::

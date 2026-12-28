@@ -1,0 +1,192 @@
+---
+title: "1. Introduction & Rationale"
+subtitle: "Samaj–Sarkar–Bazaar, India's SDG Financing Gap, and the Case for Innovative Social Finance"
+format:
+  html:
+    theme: litera
+    css: styles.css
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-summary: "Show R Code"
+    smooth-scroll: true
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+library(tibble)
+library(ggplot2)
+
+has_plotly <- requireNamespace("plotly", quietly = TRUE)
+if (has_plotly) library(plotly)
+```
+
+## 1. Introduction & Rationale
+
+Ambitious goals like Sustainable Development Goals (SDGs) 2030 and the vision of “Viksit Bharat 2047” will remain an elusive goal unless India’s economic growth policies prioritise inclusivity and the welfare of every citizen. This calls for substantial, effective, and holistic investments in the social sector, not just from the government but also from the other two players in the “Samaj-Sarkar-Bazaar” trio. The Union Finance Minister recently highlighted a staggering funding shortfall of approximately USD 200 billion (INR 17 lakh crores) annually to fulfil the SDGs in India [@indianexpress2024]. This gap is calculated after accounting for the social sector spending by both the central and state governments, which has hovered around INR 20 lakh crore in recent years [@cea2024]. Clearly, there exists an enormous potential for both the Bazaar and Samaj to play a pivotal role in bridging this widening gap. Note that in the context of this capstone, Bazaar primarily refers to corporates and social impact investors, while Samaj encompasses philanthropic organisations.
+
+India has had a rich cultural heritage of giving and responsible businesses. In the late 1930s, the West began to explore the social and humanitarian aspects of the corporate sector as a reaction to the growing capitalist society. However, this concept had already emerged in India around 300 BC [@hoden2017] during the Gupta period [@jaysawal2015]. The rich tradition reached a crescendo in 2013. India became the first country to legislate mandatory Corporate Social Responsibility (CSR) through the Companies Act of 2013, requiring eligible companies to spend 2% of their average net profit on CSR activities. This CSR mandate has opened the door to a cumulative giving capital of INR 2,17,000 crore from 2014-2023 [@tayal2024]. Similarly, in 2023 alone, private philanthropy in India grew to INR 1.2 lakh crores [@bain2024]. However, this trend (see Figure 1) must catch up to meet the financing benchmarks set by NITI Aayog to achieve the SDGs. After all, India has been underperforming on many indicators of SDGs, as reflected in its 112th rank worldwide [@basu2024].
+
+::: {.panel-tabset}
+
+### Figure 1: Interactive View
+
+```{r fig1-sdg-gap-ggplot, fig.height=4.9}
+csr_val          <- 2.17
+philanthropy_val <- 1.20
+govt_val         <- 20.00
+total_val        <- csr_val + philanthropy_val + govt_val # 23.37 lakh crores
+sdg_gap_val      <- 17.00
+sdg_req_val      <- total_val + sdg_gap_val             # 40.37 lakh crores
+
+sdg_df <- tibble(
+  category = c(
+    "Government Spending",
+    "Philanthropy",
+    "CSR",
+    "Total social sector spending",
+    "SDG Requirement"
+  ),
+  y_pos = 1:5,
+  amount = c(govt_val, philanthropy_val, csr_val, total_val, sdg_req_val),
+  fill_col = c("#E8D3BE", "#C4A693", "#F3C6C6", "#B35A38", "#843C2E"),
+  # Outside label position & alignment so numbers sit cleanly beside/outside circles
+  label_x = c(govt_val - 2.6, philanthropy_val + 1.5, csr_val + 1.6, total_val - 3.6, sdg_req_val - 4.8),
+  label_y = c(1.0,            2.0,                   3.0,            4.46,            5.48)
+) |>
+  mutate(
+    amt_fmt = format(round(amount, 2), nsmall = 2),
+    tooltip = paste0(
+      "<b>", category, "</b><br>",
+      "Amount: <b>INR ", amt_fmt, " lakh crores</b>"
+    )
+  )
+
+p1 <- ggplot(sdg_df, aes(x = amount, y = y_pos)) +
+  # Connecting lines showing what adds into Total (23.37) and what is missing to SDG Requirement (40.37)
+  geom_segment(
+    aes(x = csr_val + 0.4, y = 3.05, xend = total_val - 1.5, yend = 3.82),
+    color = "#8E7F91", linewidth = 0.9, inherit.aes = FALSE
+  ) +
+  geom_segment(
+    aes(x = philanthropy_val + 0.5, y = 2.12, xend = total_val - 1.2, yend = 3.70),
+    color = "#8E7F91", linewidth = 0.9, inherit.aes = FALSE
+  ) +
+  geom_segment(
+    aes(x = govt_val + 0.3, y = 1.45, xend = total_val - 0.3, yend = 3.55),
+    color = "#8E7F91", linewidth = 0.9, inherit.aes = FALSE
+  ) +
+  geom_segment(
+    aes(x = total_val + 2.2, y = 4.12, xend = sdg_req_val - 2.7, yend = 4.85),
+    color = "#8E7F91", linewidth = 0.95, inherit.aes = FALSE
+  ) +
+  # Proportional bubbles
+  geom_point(
+    aes(size = amount, fill = fill_col, text = tooltip),
+    shape = 21, color = "white", stroke = 0.8
+  ) +
+  # Bold numbers outside each circle
+  geom_text(
+    aes(x = label_x, y = label_y, label = amt_fmt),
+    fontface = "bold",
+    size = 3.5,
+    color = "#0F172A"
+  ) +
+  scale_size_area(max_size = 21, guide = "none") +
+  scale_fill_identity() +
+  scale_y_continuous(
+    breaks = sdg_df$y_pos,
+    labels = sdg_df$category,
+    limits = c(0.45, 5.75)
+  ) +
+  scale_x_continuous(
+    limits = c(0, 45),
+    breaks = seq(0, 40, by = 5)
+  ) +
+  labs(
+    x = "All figures in INR lakh crores",
+    y = NULL
+  ) +
+  theme_minimal(base_size = 11.5) +
+  theme(
+    panel.background = element_rect(fill = "#F8F8F8", color = NA),
+    plot.background = element_rect(fill = "#F8F8F8", color = NA),
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_line(color = "#EAEAEA", linewidth = 0.5),
+    axis.text.y = element_text(color = "#334155", size = 10.5),
+    axis.text.x = element_text(color = "#475569", size = 10),
+    legend.position = "none"
+  )
+
+if (has_plotly) {
+  ggplotly(p1, tooltip = "text") |>
+    layout(
+      title = list(
+        text = "Figure 1: Gap in social sector expenditure to achieve SDGs",
+        x = 0,
+        xanchor = "left"
+      ),
+      margin = list(t = 65, l = 190, r = 30),
+      hovermode = "closest",
+      annotations = list(
+        # Arrows pointing INTO Total social sector spending (showing contributions added)
+        list(
+          x = total_val - 1.5, y = 3.82,
+          ax = csr_val + 0.4, ay = 3.05,
+          xref = "x", yref = "y", axref = "x", ayref = "y",
+          showarrow = TRUE, arrowhead = 2, arrowsize = 1.1, arrowwidth = 1.4,
+          arrowcolor = "#7E6E82", text = ""
+        ),
+        list(
+          x = total_val - 1.2, y = 3.70,
+          ax = philanthropy_val + 0.5, ay = 2.12,
+          xref = "x", yref = "y", axref = "x", ayref = "y",
+          showarrow = TRUE, arrowhead = 2, arrowsize = 1.1, arrowwidth = 1.4,
+          arrowcolor = "#7E6E82", text = ""
+        ),
+        list(
+          x = total_val - 0.3, y = 3.55,
+          ax = govt_val + 0.3, ay = 1.45,
+          xref = "x", yref = "y", axref = "x", ayref = "y",
+          showarrow = TRUE, arrowhead = 2, arrowsize = 1.1, arrowwidth = 1.4,
+          arrowcolor = "#7E6E82", text = ""
+        ),
+        # Arrow pointing from Total spending to SDG Requirement (showing what's missing / gap)
+        list(
+          x = sdg_req_val - 2.7, y = 4.85,
+          ax = total_val + 2.2, ay = 4.12,
+          xref = "x", yref = "y", axref = "x", ayref = "y",
+          showarrow = TRUE, arrowhead = 2, arrowsize = 1.2, arrowwidth = 1.5,
+          arrowcolor = "#7E6E82", text = ""
+        ),
+        # Clear "Gap" label
+        list(
+          x = (total_val + sdg_req_val) / 2 - 0.6,
+          y = 4.66,
+          xref = "x", yref = "y",
+          text = "<b>Gap</b>",
+          showarrow = FALSE,
+          bgcolor = "#86798A",
+          borderpad = 4,
+          font = list(color = "white", size = 12)
+        )
+      )
+    )
+} else {
+  p1
+}
+
+```
+::::
+
+In addition to the gap in the quantum of funds, the popular financing pathways have not been optimised either for effective utilisation or impact. CSR as a financing instrument has inherent structural gaps along with grey areas in legal interpretations, as discussed later in this paper. Another concerning development has been the government’s unprecedented tightening of its foreign funding regulations through the amendments to the FCRA Act in 2020. Though backed by the Supreme Court’s judgment, which upheld them, these amendments could exacerbate the peril of most NGOs, which would become unviable [@dhawan2020].
+
+Given such a scenario, innovative financing options for impact investing, such as Social Impact Bonds and Social Stock Exchange, must gather momentum to fulfil the ambitious dreams of SDGs 2030 and Viksit Bharat 2047.
+
+::: {.callout-note title="Core Framing for the Capstone"}
+Current social sector spending totals **23.37 lakh crores** (`20.00` government + `1.20` philanthropy + `2.17` CSR) against an estimated **40.37 lakh crore** SDG requirement—leaving a **17.00 lakh crore** gap that underscores the need for stronger institutional mechanisms and innovative impact finance.
+:::

@@ -1,0 +1,231 @@
+---
+title: "4. Social Sector Expenditures"
+subtitle: "Global Benchmark vs. Indian Public Spending Context"
+format:
+  html:
+    theme: litera
+    css: styles.css
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-summary: "Show R Code"
+    smooth-scroll: true
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+library(tibble)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+
+has_reactable <- requireNamespace("reactable", quietly = TRUE)
+has_plotly    <- requireNamespace("plotly", quietly = TRUE)
+if (has_reactable) library(reactable)
+if (has_plotly)    library(plotly)
+
+# Reusable standardized sortable table helper for the entire report
+make_report_table <- function(df, page_size = 10) {
+  if (has_reactable) {
+    reactable(
+      df,
+      sortable = TRUE,
+      filterable = nrow(df) > 8,
+      striped = TRUE,
+      highlight = TRUE,
+      compact = TRUE,
+      defaultPageSize = page_size,
+      bordered = FALSE
+    )
+  } else {
+    kable(df)
+  }
+}
+
+```
+
+Let us first understand the term social sector expenditures to make meaningful comparisons and infer better conclusions. Social expenditure comprises cash benefits, direct in-kind provision of goods and services, and tax breaks for social purposes [@oecd2025]. The benefits are usually targeted towards low-income families, the elderly, differently abled people, the unemployed, physically, or mentally ill, or youth. Furthermore, social benefits are considered public when managed by government entities, including the central, state, and local governments and their associated units. Conversely, social benefits not administered by any of these entities are deemed private. The Economic Survey of India and the Union Budget uses the classification provided by the Comptroller and Auditor General of India. It includes expenditures on a wide range of areas, including education, public health, sports and youth services, labour employment, social security, housing, water supply and sanitation, welfare of SC, ST & OBC, and urban development [@nitiaayog2016]. These areas also feature in the OECD's definition, thus making the comparison valid.
+
+In this chapter, we will dive only into the public expenditures, while in the later sections, private expenditure is explored
+
+Key Benchmark Summary
+
+```{r}
+
+benchmark_tbl <- tibble(
+  Dimension = c(
+    "OECD Average (2010–2022)",
+    "OECD Range (2010–2022)",
+    "India SSE Average",
+    "India SSE Peak (FY 2020–21)",
+    "India SSE Budget Estimate (FY 2025–26)"
+  ),
+  `Share of GDP` = c("~20.0%", "7.4% (Mexico) – 31.7% (France)", "3.1% (Median: 2.8%)", "5.3%", "2.6%"),
+  `Share of Annual Budget` = c("—", "—", "21.6%", "30.0%", "19.0%")
+)
+
+make_report_table(benchmark_tbl, page_size = 6)
+
+```
+
+::: {.panel-tabset}
+
+### 4.1 Global Scenario
+
+```{r}
+
+oecd_df <- tibble(
+  country = c(
+    "Mexico", "Korea", "Chile", "Türkiye", "Costa Rica", "Colombia",
+    "Israel", "Switzerland", "Latvia", "Lithuania", "Estonia", "Ireland",
+    "Australia", "Netherlands", "Slovak Republic", "Canada", "Iceland",
+    "United States", "Hungary", "Czechia", "OECD", "Poland",
+    "Luxembourg", "New Zealand", "United Kingdom", "Japan", "Slovenia",
+    "Norway", "Portugal", "Germany", "Sweden", "Greece", "Spain",
+    "Italy", "Austria", "Belgium", "Denmark", "Finland", "France"
+  ),
+  gdp_pct = c(
+    7.4, 10.6, 11.9, 12.0, 12.5, 14.0,
+    16.1, 16.4, 17.0, 17.2, 17.3, 17.4,
+    17.6, 17.7, 17.9, 18.3, 18.7,
+    19.3, 19.9, 20.2, 20.4, 21.0,
+    21.3, 21.1, 21.5, 22.2, 22.9,
+    23.7, 24.1, 25.7, 25.8, 25.8, 26.0,
+    28.3, 28.5, 28.7, 29.2, 29.5, 31.7
+  ),
+  is_oecd_avg = country == "OECD"
+) |>
+  mutate(
+    country = factor(country, levels = country),
+    tooltip = paste0(
+      "<b>", country, "</b><br>",
+      "Social Expenditure (2010–2022 avg): <b>", gdp_pct, "% of GDP</b>"
+    )
+  )
+
+p2 <- ggplot(oecd_df, aes(x = country, y = gdp_pct, text = tooltip)) +
+  geom_segment(
+    aes(xend = country, y = 0, yend = gdp_pct, color = is_oecd_avg),
+    linewidth = 1.1
+  ) +
+  geom_point(
+    aes(color = is_oecd_avg, size = is_oecd_avg)
+  ) +
+  scale_color_manual(values = c("FALSE" = "#EA580C", "TRUE" = "#0F766E"), guide = "none") +
+  scale_size_manual(values = c("FALSE" = 1.8, "TRUE" = 3.6), guide = "none") +
+  labs(
+    title = "OECD Social Sector Expenditure (% of GDP, 2010–2022 Average)",
+    x = NULL,
+    y = "Expenditure (% of GDP)"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    axis.text.x = element_text(angle = 55, hjust = 1, size = 8),
+    panel.grid.minor = element_blank()
+  )
+
+if (has_plotly) {
+  ggplotly(p2, tooltip = "text") |> layout(hovermode = "closest")
+} else {
+  p2
+}
+
+```
+
+*Figure 2* shows the average social sector spending of OECD nations between 2010 to 2022. This spending ranges from 7.4 % in Mexico (lowest) to 31.7 % in France (highest). On average, OECD countries spend about 20% of their yearly GDP on the social sector, as indicated by the blue bubble. To ensure technical rigour, the accompanying table with this capstone presents calculations for this expenditure's median and standard deviation, addressing any potential outliers. The percentage difference between the mean and median across the 38 countries falls between 0 and 4.2 %, suggesting the absence of any influential outliers. Additionally, the standard deviation ranges from only 0.2 to 2.2 percentage points, indicating a uniform trend in these expenses in 13 years (2010-2022).
+
+### 4.2 Indian Scenario
+
+```{r}
+
+india_sse_df <- tibble(
+  fy = c(
+    "2014-15", "2015-16", "2016-17", "2017-18", "2018-19", "2019-20",
+    "2020-21", "2021-22", "2022-23", "2023-24", "2024-25", "2025-26 (BE)"
+  ),
+  gdp_pct = c(2.9, 2.9, 2.8, 2.8, 2.6, 2.6, 5.3, 3.8, 3.2, 2.8, 2.4, 2.6),
+  budget_pct = c(22, 23, 22, 22, 21, 20, 30, 24, 20, 19, 17, 19)
+) |>
+  pivot_longer(
+    cols = c(gdp_pct, budget_pct),
+    names_to = "metric",
+    values_to = "value"
+  ) |>
+  mutate(
+    fy = factor(fy, levels = unique(fy)),
+    metric_label = if_else(
+      metric == "gdp_pct",
+      "SSE (% of GDP)",
+      "SSE (% of Annual Budget)"
+    ),
+    tooltip = paste0(
+      "<b>FY ", fy, "</b><br>",
+      metric_label, ": <b>", value, "%</b>"
+    )
+  )
+
+p3 <- ggplot(india_sse_df, aes(x = fy, y = value, fill = metric_label, text = tooltip)) +
+  geom_col(position = position_dodge(width = 0.72), width = 0.65) +
+  scale_fill_manual(
+    values = c(
+      "SSE (% of GDP)" = "#EA580C",
+      "SSE (% of Annual Budget)" = "#475569"
+    )
+  ) +
+  labs(
+    x = "Financial Year",
+    y = "Share (%)",
+    fill = NULL
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    axis.text.x = element_text(angle = 35, hjust = 1, size = 9),
+    panel.grid.minor = element_blank(),
+    legend.position = "none"
+  )
+
+if (has_plotly) {
+  ggplotly(p3, tooltip = "text") |>
+    layout(
+      title = list(
+        text = "India Social Sector Expenditure (SSE): Share of GDP vs. Annual Budget",
+        x = 0,
+        xanchor = "left"
+      ),
+      legend = list(
+        orientation = "h",
+        x = 0,
+        xanchor = "left",
+        y = 1.08,
+        yanchor = "bottom"
+      ),
+      margin = list(t = 85),
+      hovermode = "closest"
+    )
+} else {
+  p3
+}
+
+```
+
+*Figure 3* shows the trend in India's social spending as a proportion of GDP and the annual budget. The average for these metrics stands at 3.1% and 21.6 %, respectively. The median figure for the former metric is slightly lower at 2.8%, creating a gap of 8.4% between the mean and median, highlighting the higher spending during the COVID-19 pandemic (2020-21).
+
+There are three noteworthy policy-related points regarding this trend:
+
+- **COVID-19 spike and post-pandemic taper**: In FY 2020-21, the expansion of PM Garib Kalyan Anna Yojana (PMGKAY) to provide subsidised food to around 80 crore people along with Mahatma Gandhi National Rural Employment Guarantee Scheme (MGNREGS) pushed the social sector spending to an all-time high of 30% of the total budget and 5.3 % of GDP. However, this share has gradually declined since then, dropping to 19% in 2025-26 (BE), which translates to 2.6% of GDP, lower than the 2014-15 level.
+
+- **Persistently low baseline**: The overall expenditure trend remains stable, though it indicates persistently low investment in the social sector, even when compared to Mexico, which has the lowest spender (7.4%) among the OECD countries.
+
+- **Capex shift in public budgets**: The present government has prioritised capital expenditure (capex) in its budget allocations. Over the past 5 years, the combined capex from both the central and state governments have surged from 19 % to 31 % [@cpr2025]. Nevertheless, the pressing need for increased investment in India's social sector is unmistakable, presenting a major opportunity for other stakeholders to contribute meaningfully while the present government focuses on capex-led economic growth.
+
+:::
+
+::: {.callout-note title="Policy Takeaway & Link to Part II"}
+Public social spending in India sits well below global OECD benchmarks and has tapered post-pandemic as capital expenditure expanded. That fiscal backdrop motivates looking closely at non-state financing—and testing whether the 2021 MCA CSR enforcement shift measurably lifted firm-level compliance.
+
+::::
+

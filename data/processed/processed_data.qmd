@@ -13,50 +13,15 @@
 #| label: setup
 #| include: false
 
-# ==========================================
-# PROJECT SETUP
-# ==========================================
-
-# Locate project root (two levels above this QMD)
-project_root <- normalizePath(
-  file.path(getwd(), "../.."),
-  winslash = "/",
-  mustWork = TRUE
-)
-
-# Verify that this is the expected project root
-if (!file.exists(file.path(project_root, "renv.lock"))) {
-  stop("Project root not found. Check the directory structure.")
-}
-
-# Activate the project-specific package library
-Sys.setenv(RENV_PROJECT = project_root)
-
-source(
-  file.path(project_root, "renv", "activate.R")
-)
-
-# Load required packages
 library(dplyr)
 library(readxl)
 library(stringr)
 library(here)
 
-# Verify project root
-stopifnot(
-  normalizePath(here::here(), winslash = "/") ==
-    project_root
-)
-
+stopifnot(file.exists(here("renv.lock")))
 ```
 
 ```{r}
-
-library(dplyr)
-library(readxl)
-library(stringr)
-library(here)
-
 Data_2014_2023 <- read_excel(
   here("data", "raw", "Master_CSR_2014-2023.xlsx")
 )
@@ -68,7 +33,6 @@ Data_2024_2025 <- read_excel(
 hq_lookup <- read_excel(
   here("data", "raw", "mca_company_hq.xlsx")
 )
-
 ```
 
 ```{r}
@@ -392,4 +356,347 @@ raw_22_23 %>%
 
 - **Potential Policy Outcome**: If the Ministry of Corporate Affairs tightened CSR rules in 2021 to boost accountability, and our apples-to-apples analysis shows compliance barely moved from ~64%, that means stricter rules on paper were not enough to close the remaining ~35% compliance gap. That points directly toward better enforcement, capacity building for smaller firms, or outcome-linked alternatives like DIBs and the SSE.
 
-- 
+- **To compare apples to apples** between the pre-2021 and post-2021 regimes (or across your panel periods),
+  - We will identify what makes the 2 groups different. Even with clean sectors, post-2021 firms may differ in firm size / net profit (log_profit), multi-state scope, or reporting source/year. Those variables affect both which group a firm falls into and its compliance rate, so they open confounding paths we need to block.
+
+  - We will re-weight the sample to match covariate distributions. Fit a logistic regression (glm) predicting group membership (post_2021 or your chosen treatment indicator) from those covariates (log_profit, sector_clean, multi_state), then compute ATT weights (propensity::wt_ate() or wt_att()). Conceptually, a firm in the comparison group that looks rare given its profit/sector gets a higher weight so the weighted comparison group has the same mix of firm sizes and sectors as the treated group.
+
+  - We will verify balance before looking at the effect. Check Standardized Mean Differences (SMDs) before and after weighting (tidy_smd() + geom_love()), aiming for $\vert{}\text{SMD}\vert{} < 0.10$, and inspect propensity score overlap (geom_mirror_histogram()) to make sure there are no extreme weights or missing overlap.
+
+```{r}
+
+# This chunk of code: Check Covariate Imbalance & Fit ATT Weights
+
+library(tidyverse)
+library(propensity)
+library(halfmoon)
+
+# 1. Build firm_panel_clean from csr_master_panel
+firm_panel_clean <- csr_master_panel %>%
+  mutate(
+    fy_start_year = as.integer(str_extract(fy, "\\d{4}"))
+  ) %>%
+  group_by(company_match, fy, fy_start_year, sector_clean) %>%
+  summarise(
+    total_spent_cr = sum(spent_inr_cr, na.rm = TRUE),
+    n_states       = n_distinct(recipient_state[!is.na(recipient_state) & recipient_state != "Pan India"]),
+    .groups        = "drop"
+  ) %>%
+  mutate(
+    post_2021  = as.integer(fy_start_year >= 2021),
+    multi_state = as.integer(n_states > 1),
+    # Replace total_spent_cr below with your actual profit/PAT column if available
+    log_profit = if_else(total_spent_cr > 0, log(total_spent_cr), NA_real_)
+  ) %>%
+  filter(
+    !is.na(post_2021),
+    !is.na(sector_clean),
+    !is.na(multi_state),
+    !is.na(log_profit),
+    is.finite(log_profit)
+  )
+
+# 2. Fit propensity score model for group membership (post_2021)
+ps_fit <- glm(
+  post_2021 ~ log_profit + sector_clean + multi_state,
+  data = firm_panel_clean,
+  family = binomial()
+)
+
+# 3. Attach predicted probabilities and ATT weights
+firm_weighted <- ps_fit |>
+  broom::augment(type.predict = "response", data = firm_panel_clean) |>
+  mutate(w_att = wt_att(.fitted, post_2021))
+
+# 4. Check Standardized Mean Differences (SMDs) before vs. after ATT weighting
+smds <- tidy_smd(
+  firm_weighted,
+  c(log_profit, multi_state),
+  .group = post_2021,
+  .wts = w_att
+)
+
+smds |>
+  group_by(variable, method) |>
+  summarise(abs_smd = round(max(abs(smd)), 3), .groups = "drop")
+
+# 5. Love plot to visually check apples-to-apples balance
+ggplot(smds, aes(x = abs(smd), y = variable, group = method, color = method)) +
+  geom_love() +
+  theme_minimal()
+
+```
+
+```{r}
+
+# ------------------------------------------------------------------------------
+# Bridge: Collapse project rows into 1 row per firm-year (`firm_panel_clean`)
+# ------------------------------------------------------------------------------
+# 1. Extract firm-year profit & industry from Data_2014_2023
+firm_covariates <- Data_2014_2023 %>%
+  filter(!is.na(year), as.integer(year) <= 2022) %>%
+  mutate(
+    fy_num = as.integer(year),
+    fy     = paste0("FY ", fy_num, "-", substr(fy_num + 1, 3, 4))
+  ) %>%
+  group_by(company_match, fy) %>%
+  summarise(
+    avg_profit_cr = first(na.omit(as.numeric(average_net_profit_of_last_three_financial_years_rs_lacs))) / 100,
+    industry      = first(na.omit(industry)),
+    .groups       = "drop"
+  )
+
+# 2. Collapse csr_master_panel to 1 row per firm-year & merge firm covariates
+firm_panel_clean <- csr_master_panel %>%
+  filter(source_file == "NSE (2014-2023)") %>%  # keeps years where prescribed_inr_cr is available
+  group_by(company_match, fy) %>%
+  summarise(
+    hq_state        = first(na.omit(hq_state)),
+    prescribed_cr   = first(na.omit(prescribed_inr_cr)),
+    total_spent_cr  = sum(spent_inr_cr, na.rm = TRUE),
+    n_named_states  = n_distinct(recipient_state[!is.na(recipient_state) & recipient_state != "Pan India"]),
+    has_pan_india   = any(recipient_state == "Pan India", na.rm = TRUE),
+    .groups         = "drop"
+  ) %>%
+  left_join(firm_covariates, by = c("company_match", "fy")) %>%
+  filter(
+    !is.na(prescribed_cr), prescribed_cr > 0,
+    total_spent_cr > 0,
+    !is.na(avg_profit_cr), avg_profit_cr > 0,
+    !is.na(industry)
+  ) %>%
+  mutate(
+    fy_start        = as.integer(substr(fy, 4, 7)),
+    post_2021       = if_else(fy_start >= 2021, 1L, 0L),
+    multi_state     = if_else(n_named_states > 1 | has_pan_india, 1L, 0L),
+    full_compliance = if_else(total_spent_cr >= (prescribed_cr - 0.005), 1L, 0L),
+    log_profit      = log(avg_profit_cr),
+    industry_grp    = fct_lump_n(industry, n = 8, other_level = "Other")
+  )
+
+# Quick check of the collapsed firm-year dataset
+firm_panel_clean %>%
+  group_by(post_2021) %>%
+  summarise(
+    n_firm_years   = n(),
+    compliance_pct = round(mean(full_compliance) * 100, 1),
+    median_profit  = round(median(avg_profit_cr), 1),
+    multi_state_pct = round(mean(multi_state) * 100, 1)
+  )
+
+```
+
+
+```{r}
+
+library(tidyverse)
+library(ggdag)
+
+reform_dag <- dagify(
+  full_compliance ~ post_2021 + log_profit + industry_grp + multi_state + macro_shocks + csr_capacity,
+  post_2021 ~ log_profit + industry_grp + multi_state,
+  multi_state ~ log_profit + industry_grp,
+  csr_capacity ~ log_profit,
+  exposure = "post_2021",
+  outcome = "full_compliance",
+  labels = c(
+    full_compliance = "Full Compliance (Y)\n[>=100% Prescribed]",
+    post_2021       = "Post-2021 Reform (A)\n[2021-2023 vs. Pre-2021]",
+    log_profit      = "Firm Profit\n(Log 3-Yr Avg)",
+    industry_grp    = "Primary Industry\n(Grouped)",
+    multi_state     = "Multi-State /\nPan-India Scope",
+    macro_shocks    = "Macro / COVID Shifts\n(Unmeasured)",
+    csr_capacity    = "CSR Team Capacity\n(Unmeasured)"
+  )
+)
+
+ggdag_status(reform_dag, use_labels = "label", text = FALSE) +
+  scale_color_manual(
+    values = c("exposure" = "#0F766E", "outcome" = "#B45309"),
+    na.value = "#475569"
+  ) +
+  labs(
+    title = "Causal DAG: 2021 MCA CSR Enforcement Reform & Full Compliance",
+    subtitle = "Adjusting for firm profit, industry, and multi-state scope addresses observed composition shifts;\nunmeasured macro and capacity factors are evaluated in the sensitivity check."
+  ) +
+  theme_dag() +
+  theme(
+    plot.title = element_text(face = "bold", size = 12.5, color = "#0F172A"),
+    plot.subtitle = element_text(size = 9.5, color = "#334155"),
+    legend.position = "none"
+  )
+
+```
+
+
+```{r}
+
+# Before we estimate any effect, we will run this block on firm_panel_clean to check covariate balance before and after ATT weighting:
+
+library(tidyverse)
+library(propensity)
+library(halfmoon)
+library(broom)
+
+# Step 3: Propensity score model & ATT weights
+ps_fit <- glm(
+  post_2021 ~ log_profit + industry_grp + multi_state,
+  data = firm_panel_clean,
+  family = binomial()
+)
+
+firm_weighted <- ps_fit |>
+  augment(type.predict = "response", data = firm_panel_clean) |>
+  mutate(w_att = wt_att(.fitted, post_2021))
+
+# Step 4a: Standardized Mean Differences (unweighted vs. ATT weighted)
+smds <- tidy_smd(
+  firm_weighted,
+  c(log_profit, multi_state),
+  .group = post_2021,
+  .wts = w_att
+)
+
+smds |>
+  group_by(variable, method) |>
+  summarise(max_abs_smd = round(max(abs(smd)), 3), .groups = "drop")
+
+# Love plot
+ggplot(smds, aes(x = abs(smd), y = variable, group = method, color = method)) +
+  geom_love() +
+  theme_minimal()
+
+# Step 4b: Propensity score overlap check
+ggplot(firm_weighted, aes(x = .fitted, fill = factor(post_2021))) +
+  geom_mirror_histogram(bins = 25, alpha = 0.7) +
+  labs(
+    x = "Estimated Propensity Score P(Post-2021 = 1 | X)",
+    fill = "Post-2021"
+  ) +
+  theme_minimal()
+
+```
+
+- **Near-zero imbalance after ATT weighting**: log_profit drops from a Standardized Mean Difference (SMD) of 0.080 to 0.001, and multi_state drops from 0.055 to 0.001—well inside the standard < 0.10 balance threshold.
+
+- **Strong propensity score overlap**: Both the pre-2021 (0) and post-2021 (1) groups span roughly 0.15 to 0.34 on the propensity scale with no extreme spikes or non-overlapping tails. That means ATT weights are well-behaved and we aren't relying on wild extrapolation.
+
+```{r}
+
+# Estimate the ATT Effect & Uncertainty: Because w_att is estimated from a propensity score model (ps_fit), standard regression p-values ignore estimation uncertainty in the weights. A clean, standard way to get an honest confidence interval in R is bootstrap resampling, re-fitting the propensity model and weighted outcome model inside each bootstrap sample.
+
+# We will run this to compare: a) Unweighted difference in full_compliance (post_2021 vs. pre-2021), b) ATT-weighted estimate (adjusting for log_profit, industry_grp, and multi_state) with a 95% bootstrap confidence interval.
+
+library(tidyverse)
+library(propensity)
+library(broom)
+library(rsample)
+
+estimate_att <- function(split) {
+  d <- analysis(split)
+
+  fit_ps <- glm(
+    post_2021 ~ log_profit + industry_grp + multi_state,
+    data = d,
+    family = binomial()
+  )
+
+  d_wt <- d |>
+    mutate(
+      ps    = predict(fit_ps, type = "response"),
+      w_att = suppressMessages(wt_att(ps, post_2021))
+    )
+
+  fit_y <- lm(
+    full_compliance ~ post_2021 + log_profit + industry_grp + multi_state,
+    data = d_wt,
+    weights = w_att
+  )
+
+  tidy(fit_y) |>
+    filter(term == "post_2021") |>
+    mutate(term = "att_post_2021")
+}
+
+# 1. Point estimate on full sample
+ps_full <- glm(
+  post_2021 ~ log_profit + industry_grp + multi_state,
+  data = firm_panel_clean,
+  family = binomial()
+)
+
+wt_full <- firm_panel_clean |>
+  mutate(
+    ps    = predict(ps_full, type = "response"),
+    w_att = suppressMessages(wt_att(ps, post_2021))
+  )
+
+att_point <- lm(
+  full_compliance ~ post_2021 + log_profit + industry_grp + multi_state,
+  data = wt_full,
+  weights = w_att
+) |>
+  tidy() |>
+  filter(term == "post_2021")
+
+# 2. Bootstrap 95% CI
+set.seed(42)
+boot_res <- bootstraps(firm_panel_clean, times = 1000, apparent = TRUE) |>
+  mutate(model = map(splits, estimate_att))
+
+boot_ci <- int_pctl(boot_res, model)
+
+# 3. Clean final summary
+cat("\n--- RESULTS ---\n")
+cat("ATT point estimate (change in compliance probability):", round(att_point$estimate, 4), "\n")
+print(boot_ci)
+
+```
+
+- Point estimate: +0.0084 (+0.84 percentage points, or roughly +0.76 to +0.84 percentage points across the bootstrap).
+
+- 95% bootstrap confidence interval: [-0.0171, +0.0322] (-1.71 to +3.22 percentage points).
+
+- **The takeaway**: Because the 95% confidence interval spans zero (-0.0178 to +0.0302), **we do not find statistically clear evidence** that the 2021 MCA reform raised full compliance ($\ge 100\%$ of prescribed spend) once we balance firms on profit (log_profit), industry (industry_grp), and multi-state footprint (multi_state).
+
+- Notice how this mirrors the raw comparison (64.4% vs. 63.0%, a +1.4 percentage point raw difference): even after weighting the pre-2021 group to look like the post-2021 group on firm size, industry, and multi-state scope, any shift in full compliance is small and indistinguishable from zero within our confidence band.
+
+```{r}
+
+# Sensitivity Analysis: Because we are observing a before/after policy window (post_2021), unmeasured time-varying factors—such as post-COVID economic conditions or internal CSR team capacity—could still bias the comparison. Let's run tipr to quantify how large an unmeasured confounder would have to be to move our +0.0084 point estimate to zero.
+
+library(tipr)
+
+att_est <- att_point$estimate # +0.0084
+
+# Suppose an unmeasured confounder increases compliance probability by +0.05 (+5 pp).
+# How large would its group difference (`exposure_confounder_effect`) need to be
+# to tip the observed +0.0084 effect down to 0?
+tip_res <- tip_coef(
+  effect_observed = att_est,
+  confounder_outcome_effect = 0.05
+)
+
+print(tip_res)
+
+```
+
+- What This Sensitivity Result Means
+  - The tipping threshold (0.169): If an unmeasured factor—such as post-COVID recovery dynamics or internal CSR execution capacity—raises the probability of full compliance by 0.05 (+5 percentage points), its group difference between the post-2021 and pre-2021 samples would only need to be ~0.169 (on the scaled mean difference scale) to tip our +0.00845 ATT estimate down to 0.
+
+  - Why that matters for our policy story: Because our observed ATT is already very small (+0.84 percentage points) with a confidence interval spanning zero ([-1.71%, +3.22%]), the finding is sensitive to even modest unmeasured time or organizational differences.
+
+- **Overall Summary**
+
+  - Question: Did the 2021 MCA CSR enforcement reform increase full compliance ($\ge 100\%$ of prescribed spend) among active eligible firms?
+
+  - Assumptions (DAG): Accounted for firm profit (log_profit), industry (industry_grp), and multi-state scope (multi_state), while flagging unmeasured time/capacity factors and administrative reporting shifts.
+
+  - Weighting (propensity): Estimated ATT weights so pre-2021 firms match the post-2021 sample.
+
+  - Balance & Overlap (halfmoon): Standardized mean differences dropped to 0.001 (well below 0.10) with clean propensity score overlap across both periods.
+
+  - Effect Estimation (rsample + broom): ATT is +0.0084 (+0.84 percentage points), with a 1,000-draw 95% bootstrap CI of [-0.0171, +0.0322]—no statistically clear jump in full compliance.
+
+  - Sensitivity Analysis (tipr): A modest unmeasured confounder (0.05 outcome effect, 0.169 group difference) would suffice to tip the small positive point estimate to zero.
+

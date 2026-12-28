@@ -1,0 +1,47 @@
+---
+title: "2. Literature Review"
+subtitle: "Non-Profit Funding Challenges, CSR Hits & Misses, Emerging Impact Instruments, and Capstone Scope"
+format:
+  html:
+    theme: litera
+    css: styles.css
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-summary: "Show R Code"
+    smooth-scroll: true
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+::: {.panel-tabset}
+
+### 2.1 Role of non-profits and funding challenge
+
+There is rich literature available that has brought forth the crucial role non-profits play in nation-building and promoting inclusive growth. They work with the government in urban and rural areas for low-income and marginalised communities to offer services tailored to local needs and implement various government policies [@ramakrishna2013]. It has also been illustrated how non-profits have had a positive impact on both quality and access because they were locally rooted and had greater flexibility and room for innovation [@blum2009]. Additionally, non-profits play a vital role in implementing CSR and philanthropic activities, thus helping businesses and wealthy individuals achieve societal goals. [@panakaje2021].
+
+Despite playing a pivotal role in India’s development journey, non-profits face a barrage of internal and external challenges in operating at their full potential. Among them, chronic underfunding is not only a major concern but also tends to distort the original mission of the non-profits, leading to “mission creep.” [@mount2021]. In this research paper, Liz Mount, as part of her ethnographic research on non-profits, narrates the story of a group of former staff of Dosti, a non-profit based out of Bangalore. They felt that Dosti was unable to maintain their original mission due to constraints imposed by HIV/AIDS funding. Disenchanted by the power dynamics around funding, they broke away from Dosti to create another non-profit called Swastik. However, despite their best efforts, Swastik ended up following a similar trajectory as Dosti, thus reflecting the deep-rooted issue of mission distortions in traditional funding channels.
+
+### 2.2 CSR – Hits & Misses
+
+Regarding financial instruments, CSR has recently gained prominence as a credible funding option for most non-profits in India. The term CSR seems to have originated in the Western world, but much before it, the idea of philanthropy in India had evolved from its own ethos and cultural values [@satapathy2019]. An explanation for this is said to be the collectivistic culture in India, which centres on the society rather than the individuals [@hoden2017]. Scholars have further acknowledged its potential to fill the funding gap for welfare in India. For instance, [@sarkar2015] conducted an extensive study of existing theoretical and empirical literature to conclude that the new Act is designed thoughtfully to balance the objectives of the corporation and its shareholders on one hand and that of society and its stakeholders on the other. Vikash [@vij2017] has highlighted the contribution of CSR activities in achieving SDGs by analysing how companies have aligned their CSR activities with sustainability goals and the company's commitment towards people, the planet, teams, and products. Overall, many scholars have advocated for CSR as a potential solution that can work at a large scale, especially in the backdrop of its rising kitty from INR 10,666 crores in FY 2014 to INR 29,987 crores in FY 2023, a rise of almost 180% [@mca2024].
+
+However, there is the other side of the coin. From a corporate point of view, research has shown that mandatory CSR legislation in India has hurt the relationship between CSR and profitability, limiting its success [@bird2017]. Furthermore, issues such as inadequate stakeholder management, lack of monitoring, and poor understanding of the implementing agency’s mission often limit the impact of CSR initiatives on social upliftment [@singh2023]. Scholars have also pointed out the disproportionate focus on a few sectors like health and education. Meanwhile, sectors like environment and slum development, also part of Schedule VII of the CSR policy, have seen meagre CSR contributions [@mishra2020]. SDGs like No. 14, “Life Below Water”, have had negligible CSR contributions. The corporate affairs ministry has flagged the short life, inadequate systemic impact, and regional disparity of the CSR funds and recommended governance measures like adopting high-quality risk management frameworks [@pattanayak2023]. The CAG, in its audit report on CSR, has talked about the administrative issues in operationalising CSR. Based on its sample of companies, it has concluded that many eligible State Public Sector Enterprises (SPSEs) have not even constituted a CSR committee or formulated their CSR policy or have CSR funds unutilised [@cag2021]. Practitioners have argued that while CSR seems keen to explore innovation-based funding in future, it still shies away from funding new concepts and bringing in new partners due to reputational and brand risk [@tayal2024].
+
+### 2.3 Emerging financial instruments
+
+In this light, emerging funding options like social impact bonds and the Social Stock Exchange are becoming attractive for non-profits. Impact investing, an encompassing term for different innovative instruments for social financing, officially came to the world stage in 2007 when a group of pioneering investors funded green technologies and microfinance projects [@mazzuca2020]. From there on, the potential of such impact bonds to contribute an estimated USD 2.5 to USD 3 trillion annually for the UN SDGs has generated much interest in recent years [@hurley2019]. Brookings Institute has reported that 135 impact bonds in 28 countries were active in 2019 in areas such as employment, social welfare, health, education, and criminal justice [@hurley2019]. With only 10 DIBs in developing countries like India and Peru, a major opportunity exists for their growth, and subsequently in catalysing India’s SDG progress [@hurley2019]. This potential has started to grow, as indicated by recent examples, including the Skill Impact Bond by the National Skill Development Council of the Ministry of Skill Development and Entrepreneurship [@nsdc2021], and Quality Education India Development Impact Bond [@bat2018].
+
+Another new financial tool for social enterprise funding, the Social Stock Exchange (SSE), is emerging in India. Honourable Finance Minister of India, Smt. Nirmala Sitharaman, as part of her Budget Speech in 2019, floated the idea of an electronic fund-raising platform, “Social Stock Exchange”, under the regulatory ambit of SEBI [@pib2019]. It would list social enterprises and voluntary organisations working to realise a social welfare objective so that they can raise capital as equity, debt or units like a mutual fund [@nse2019]. Further explaining its rationale, the Working Group on SSE talks about improving the public provision of essential services and how SSE will play a crucial role in roping private and non-profit actors by channelling greater capital to them [@sebi2022]. [@wendt2017] has further pointed out the essential role of SSEs in advancing the democratisation and popularization of impact investing.
+
+### 2.4 Capstone
+
+The capstone begins by examining the social sector expenditure by the central government, comparing it with similar countries from OECD grouping to provide context. In this light, it then explores CSR as a major funding source, highlighting its important successes and shortcomings. Moreover, while finance pathways like DIBs are gaining attention, scholars have rarely studied them in relation to India’s mandatory CSR. This capstone addresses that gap by analysing how DIBs could complement CSR or stand on their own to enable outcomes-linked finance. The capstone also looks at India’s SSE, and examines why, unlike similar exchanges that have not been much successful or simply did not take off, it holds promise for both profit and non-profit social enterprises to scale impact.
+
+:::
+
+::: {.callout-note title="Literature Synthesis"}
+While non-profits and CSR have expanded social delivery, chronic underfunding, mission creep, sector/regional concentration, and risk aversion limit impact—motivating Development Impact Bonds, the Social Stock Exchange, and empirical testing of CSR enforcement.
+:::

@@ -11,3 +11,11 @@ renv/library/
 
 .Renviron
 .Renviron
+
+/.quarto/
+**/*.quarto_ipynb
+
+/.luarc.json
+docs/
+
+docs/

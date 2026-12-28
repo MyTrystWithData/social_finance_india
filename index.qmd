@@ -1,0 +1,25 @@
+---
+pagetitle: "Future of Social Finance in India beyond CSR"
+page-layout: full
+toc: false
+---
+
+::: {.home-hero}
+<div class="home-eyebrow">Project Report · India</div>
+<h1 class="home-title">Future of Social Finance in India beyond CSR</h1>
+<p class="home-subtitle">Evaluating CSR limits and outcome-driven capital: Development Impact Bonds (DIBs) & Social Stock Exchange (SSE).</p>
+
+<div class="hero-frame">
+  <img src="assets/cover_page.png"
+       alt="Overview of Future of Social Finance in India beyond CSR"
+       class="hero-gif" />
+</div>
+
+<div class="home-actions">
+  <a class="btn-primary-teal" href="report/section_1.html">Start Reading (Sec. 1)</a>
+  <a class="btn-outline-amber" href="report/section_5.html">CSR Deep Dive</a>
+  <a class="btn-outline-amber" href="report/section_6.html">DIBs &amp; SSE</a>
+  <a class="btn-ghost" href="references.html">References</a>
+</div>
+
+:::

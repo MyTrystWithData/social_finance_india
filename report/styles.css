@@ -1,0 +1,343 @@
+/* Minimal Policy-Editorial Color & Typography System */
+:root {
+  --brand-teal: #0f766e;
+  --brand-teal-light: #f0fdfa;
+  --brand-slate: #1e293b;
+  --brand-muted: #475569;
+  --brand-border: #cbd5e1;
+}
+
+/* Base Typography & Prose Breathing Room */
+body, .rt-table, table, button, input, .callout, .nav-tabs {
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif !important;
+}
+
+body {
+  color: var(--brand-slate);
+  line-height: 1.72;
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+}
+
+ul, ol {
+  margin-bottom: 1.35rem;
+}
+
+li {
+  margin-bottom: 0.45rem;
+}
+
+/* Generous White Space Before & After Charts and Figures */
+.cell-output-display,
+.quarto-figure,
+.js-plotly-plot,
+.plotly,
+.html-widget {
+  margin-top: 2.5rem !important;
+  margin-bottom: 2.75rem !important;
+}
+
+.quarto-figure-center {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+/* Title Banner Accent */
+.quarto-title-banner, #title-block-header {
+  border-bottom: 3px solid var(--brand-teal);
+  padding-bottom: 1.1rem;
+  margin-bottom: 2.25rem;
+}
+
+h1.title {
+  color: var(--brand-slate);
+  font-weight: 700;
+}
+
+.subtitle {
+  color: var(--brand-teal);
+  font-weight: 500;
+}
+
+/* Section & Subsection Headings */
+h2 {
+  color: var(--brand-teal);
+  border-bottom: 1.5px solid #e2e8f0;
+  padding-bottom: 0.4rem;
+  margin-top: 2.6rem;
+  margin-bottom: 1.15rem;
+  font-weight: 700;
+}
+
+h3 {
+  color: var(--brand-slate);
+  margin-top: 1.85rem;
+  margin-bottom: 0.85rem;
+  font-weight: 600;
+}
+
+/* Standardized Table Polish */
+.rt-table, table {
+  font-size: 0.94rem;
+  border-collapse: collapse;
+  margin-top: 1.75rem !important;
+  margin-bottom: 2rem !important;
+}
+
+.rt-tr-header, table thead th {
+  background-color: var(--brand-teal-light) !important;
+  color: var(--brand-slate) !important;
+  font-weight: 700;
+  border-bottom: 2px solid var(--brand-teal) !important;
+}
+
+.rt-tr:hover, table tbody tr:hover {
+  background-color: #f8fafc !important;
+}
+
+/* Tabset & Callout Polish */
+.nav-tabs {
+  margin-top: 1.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--brand-teal);
+  font-weight: 600;
+  border-bottom: 2.5px solid var(--brand-teal);
+}
+
+.callout {
+  margin-top: 1.75rem !important;
+  margin-bottom: 2rem !important;
+}
+
+.callout-note {
+  border-left-color: var(--brand-teal) !important;
+  background-color: #f8fafc;
+}
+
+/* Hide auto-generated bibliography on individual report sections */
+#refs {
+  display: none;
+}
+
+a[role="doc-biblioref"],
+a[role="doc-biblioref"]:visited,
+a.cite-link,
+a.cite-link:visited,
+a[href*="references.html#ref-"],
+a[href*="references.html#ref-"]:visited {
+  color: #b45309 !important;
+  text-decoration: none !important;
+  border-bottom: 1px dotted rgba(180, 83, 9, 0.65) !important;
+}
+
+a[role="doc-biblioref"]:hover,
+a.cite-link:hover,
+a[href*="references.html#ref-"]:hover {
+  color: #78350f !important;
+  border-bottom-color: #78350f !important;
+}
+
+/* Elegant report title on the home page */
+.quarto-title-block .title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.18;
+  color: #0f172a;
+}
+
+.hero-banner {
+  margin-top: 1rem;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+  background: #f8f5ee;
+}
+
+.hero-gif {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  max-height: none;
+  height: auto;
+  object-fit: cover;
+}
+
+:root {
+  --bg-canvas: #faf7f2;
+  --bg-surface: #ffffff;
+  --ink-main: #16222a;
+  --ink-muted: #4b5d67;
+  --teal-deep: #0f3d3e;
+  --teal-mid: #1b6b68;
+  --amber-accent: #b45309;
+  --amber-hover: #78350f;
+  --border-soft: rgba(15, 61, 62, 0.14);
+}
+
+body {
+  background-color: var(--bg-canvas) !important;
+  color: var(--ink-main);
+}
+
+/* Homepage Hero */
+.home-hero {
+  max-width: 1180px;
+  margin: 0.5rem auto 2.5rem auto;
+  padding: 1.75rem 2rem 2.25rem 2rem;
+  background: linear-gradient(180deg, #fffdf9 0%, #f4efe6 100%);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  box-shadow: 0 14px 36px rgba(15, 61, 62, 0.08);
+}
+
+.home-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--teal-mid);
+  margin-bottom: 0.35rem;
+}
+
+.home-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--teal-deep);
+  margin: 0 0 0.5rem 0;
+}
+
+.home-subtitle {
+  max-width: 100% !important;
+  width: 100%;
+}
+
+.hero-frame {
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  background: #f6f2e9;
+}
+
+.hero-gif {
+  display: block;
+  width: 100%;
+  max-height: 68vh;
+  object-fit: contain;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.35rem;
+}
+
+.home-actions a {
+  text-decoration: none;
+  padding: 0.6rem 1.05rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-primary-teal {
+  background: var(--teal-deep);
+  color: #fff !important;
+}
+
+.btn-primary-teal:hover {
+  background: var(--teal-mid);
+  transform: translateY(-1px);
+}
+
+.btn-outline-amber {
+  background: #fff;
+  color: var(--amber-accent) !important;
+  border: 1px solid rgba(180, 83, 9, 0.45);
+}
+
+.btn-outline-amber:hover {
+  background: #fff7ed;
+}
+
+.btn-ghost {
+  color: var(--ink-muted) !important;
+  border: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+/* Citations across all report pages */
+a[role="doc-biblioref"],
+a.cite-link,
+a[href*="references.html#ref-"] {
+  color: var(--amber-accent) !important;
+  text-decoration: none !important;
+  border-bottom: 1px dotted rgba(180, 83, 9, 0.65);
+}
+
+a[role="doc-biblioref"]:hover,
+a.cite-link:hover,
+a[href*="references.html#ref-"]:hover {
+  color: var(--amber-hover) !important;
+  border-bottom-color: var(--amber-hover);
+}
+
+.section-brief {
+  background: #fffdf9;
+  border: 1px solid rgba(15, 61, 62, 0.14);
+  border-left: 4px solid #0f3d3e;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin: 0.75rem 0 1.5rem 0;
+}
+
+.section-brief-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1b6b68;
+  margin-bottom: 0.6rem;
+}
+
+.section-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.metric-pill {
+  background: #f4efe6;
+  border-radius: 8px;
+  padding: 0.45rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.metric-pill strong {
+  color: #0f3d3e;
+  font-size: 0.98rem;
+}
+
+.metric-pill span {
+  color: #4b5d67;
+  font-size: 0.78rem;
+}
+
+.section-takeaway {
+  margin: 0;
+  color: #16222a;
+}

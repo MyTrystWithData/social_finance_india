@@ -1,0 +1,526 @@
+---
+title: "5. Corporate Social Responsibility (CSR)"
+subtitle: "A Decade of Section 135, Encouraging Trends, and Regional & Policy Gaps"
+format:
+  html:
+    theme: litera
+    css: styles.css
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-summary: "Show R Code"
+    smooth-scroll: true
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+library(tibble)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+
+has_reactable <- requireNamespace("reactable", quietly = TRUE)
+has_plotly    <- requireNamespace("plotly", quietly = TRUE)
+if (has_reactable) library(reactable)
+if (has_plotly)    library(plotly)
+
+make_report_table <- function(df, page_size = 10) {
+  if (has_reactable) {
+    reactable(
+      df,
+      sortable = TRUE,
+      filterable = nrow(df) > 8,
+      striped = TRUE,
+      highlight = TRUE,
+      compact = TRUE,
+      defaultPageSize = page_size,
+      bordered = FALSE
+    )
+  } else {
+    kable(df)
+  }
+}
+```
+
+A decade ago, India made history by launching its CSR mandate through Section 135 of the Companies Act 2013. This groundbreaking step, the first of its kind in the world, requires companies that meet specific size, revenue, or profit thresholds to allocate at least 2 % of their average net profits from the preceding three years towards CSR initiatives [@mca_portal2025]. While Indonesia passed a similar act in 2007, it only applied to specific companies in the extractive and energy sector, and it didn’t define a specific amount and rather prescribed a general obligation [@puri2024]. On the contrary, the UK follows a voluntary approach and does not mandate any CSR spending to social contributions from the private sector [@rawat2022].
+
+## 5.1 Encouraging Trends in India’s CSR
+
+The data used here is of companies that are NSE-listed and are eligible for CSR. Listed companies that are ineligible for CSR but contribute some portions of their profits have not been considered here. As Figure 4 illustrates, the prescribed amount and the amount spent have been increasing at an average Y-o-Y growth of 9% and 12 %, respectively. Cumulatively, these Indian companies, post-2013, have spent INR 1,05,771 crores towards the Schedule VII activities against the prescribed amount of INR 1,08,196 crores. We can also observe that CSR prescribed and spent have more than doubled since inception. In fact, there have been a few years, like FY 2020-21 and FY 2021-22, in which companies have gone the extra mile and have contributed beyond the compliance limit. Furthermore, CSR spending across last the 5 years constitutes to more than two-thirds of the cumulative spending since inception.
+
+::: {.callout-note title="Dataset Scope & Missing-Data Rules"}
+* **NSE-listed CSR-eligible scope:** This dataset consists only of NSE-listed companies; non-eligible companies that have spent CSR amounts are not accounted for here.
+* **Blank cells and unavailable data:** Blank cells in the cleaned and merged dataset reflect missing information in the raw data and are treated as `NA` for analysis; companies with unavailable data have their amount treated as `0` in calculations.
+:::
+
+```{r fig4-growing-csr, fig.height=5.8}
+csr_df <- tibble(
+  fy         = c("2014-15", "2015-16", "2016-17", "2017-18", "2018-19", "2019-20", "2020-21", "2021-22", "2022-23"),
+  prescribed = c(8374, 9235, 9691, 10371, 12027, 13860, 13798, 14477, 16363),
+  spent      = c(6654, 8673, 9236, 10326, 12058, 13101, 14958, 14955, 15810)
+)
+
+if (has_plotly) {
+  plot_ly(csr_df) |>
+    add_bars(
+      x = ~fy,
+      y = ~prescribed,
+      name = "Prescribed CSR amount",
+      marker = list(color = "#FA4616"),
+      text = ~paste0("<b>", format(prescribed, big.mark = ","), "</b>"),
+      textposition = "outside",
+      textfont = list(size = 11.5, color = "#0F172A", family = "Segoe UI"),
+      hovertemplate = "<b>FY %{x}</b><br>Prescribed CSR amount: <b>INR %{y:,} crores</b><extra></extra>"
+    ) |>
+    add_bars(
+      x = ~fy,
+      y = ~spent,
+      name = "CSR amount spent",
+      marker = list(color = "#4A4352"),
+      text = ~paste0("<b>", format(spent, big.mark = ","), "</b>"),
+      textposition = "outside",
+      textfont = list(size = 11.5, color = "#0F172A", family = "Segoe UI"),
+      hovertemplate = "<b>FY %{x}</b><br>CSR amount spent: <b>INR %{y:,} crores</b><extra></extra>"
+    ) |>
+    layout(
+      barmode = "group",
+      bargap = 0.24,
+      bargroupgap = 0.14,
+      font = list(family = "Segoe UI", size = 12, color = "#1E293B"),
+      title = list(
+        text = "<b>Figure 4: Growing CSR purse of India</b>",
+        x = 0.5,
+        xanchor = "center",
+        y = 0.97,
+        font = list(size = 17)
+      ),
+      showlegend = TRUE,
+      legend = list(
+        orientation = "h",
+        x = 0.5,
+        xanchor = "center",
+        y = 1.13,
+        yanchor = "bottom",
+        font = list(size = 12)
+      ),
+      xaxis = list(title = "Financial Year", tickangle = -25),
+      yaxis = list(title = "INR crores", range = c(0, 20500), separatethousands = TRUE),
+      margin = list(t = 125, b = 70, l = 70, r = 30),
+      hovermode = "closest"
+    )
+} else {
+  ggplot(csr_df |> pivot_longer(-fy, names_to = "k", values_to = "v"), aes(fy, v, fill = k)) +
+    geom_col(position = "dodge") +
+    theme_minimal(base_family = "Segoe UI")
+}
+```
+
+*Hover over any bar to inspect exact prescribed or spent CSR figures in INR crores.*
+
+Figure 5 shows the companies are going beyond their prescribed mandates and contributing higher amounts to activities listed in Schedule VII. The number of such companies has grown from 296 (33% of companies) to 791 (57% of companies) in 9 years, a jump of 167%. This is a uniform growth across years (except COVID-19 year 2021-22). Additionally, the table accompanying the capstone shows that the number of eligible companies for CSR has increased by 55%, from 894 in FY 2014–15 to 1388 in FY 2022–23.
+
+::: {.callout-note title="Definition: Going the Extra Mile"}
+Companies going the extra mile are those that have spent CSR beyond their prescribed mandate.
+:::
+
+```{r fig5-extra-mile, fig.height=6.0}
+extra_mile_df <- tibble(
+  fy                = c("2014-15", "2015-16", "2016-17", "2017-18", "2018-19", "2019-20", "2020-21", "2021-22", "2022-23"),
+  beyond_mandate_cr = c(681, 1180, 924, 1475, 1217, 1190, 1160, 880, 1056),
+  num_companies     = c(296, 402, 473, 569, 606, 667, 773, 705, 791)
+) |>
+  mutate(
+    # Keep line markers cleanly above bar labels (especially in FY 2018-19 where bar=1217 and co_scaled~1081)
+    co_y = (num_companies - 200) * (1600 / 600) + 180,
+    bar_label_y = beyond_mandate_cr * 0.52
+  )
+
+if (has_plotly) {
+  plot_ly(extra_mile_df) |>
+    add_bars(
+      x = ~fy,
+      y = ~beyond_mandate_cr,
+      name = "CSR amount spent beyond mandate (INR cr)",
+      marker = list(color = "#5B5363"),
+      hovertemplate = "<b>FY %{x}</b><br>CSR amount spent beyond mandate: <b>INR %{y} crores</b><extra></extra>"
+    ) |>
+    add_trace(
+      x = ~fy,
+      y = ~beyond_mandate_cr * 0.55,
+      name = "Beyond mandate value (INR cr)",
+      type = "scatter",
+      mode = "text",
+      showlegend = FALSE,
+      text = ~paste0("<b>", beyond_mandate_cr, "</b>"),
+      textfont = list(color = "white", size = 12, family = "Segoe UI"),
+      hoverinfo = "skip"
+    ) |>
+    add_trace(
+      x = ~fy,
+      y = ~co_y,
+      name = "Number of companies going the extra mile",
+      type = "scatter",
+      mode = "lines+markers+text",
+      line = list(color = "#FA4616", width = 3),
+      marker = list(color = "#FA4616", size = 9),
+      text = ~paste0("<b>", num_companies, "</b>"),
+      textposition = "top center",
+      textfont = list(color = "#FA4616", size = 12.5, family = "Segoe UI"),
+      hovertemplate = "<b>FY %{x}</b><br>Companies going the extra mile: <b>%{customdata}</b><extra></extra>",
+      customdata = ~num_companies
+    ) |>
+    layout(
+      barmode = "overlay",
+      font = list(family = "Segoe UI", size = 12, color = "#1E293B"),
+      title = list(
+        text = "<b>Figure 5: Corporates going the extra mile</b>",
+        x = 0.5,
+        xanchor = "center",
+        y = 0.97,
+        font = list(size = 17)
+      ),
+      showlegend = TRUE,
+      legend = list(
+        orientation = "h",
+        x = 0.5,
+        xanchor = "center",
+        y = 1.13,
+        yanchor = "bottom",
+        font = list(size = 12)
+      ),
+      xaxis = list(title = "Financial Year", tickangle = -25),
+      yaxis = list(title = "INR crore", range = c(0, 2150)),
+      margin = list(t = 125, b = 70, l = 70, r = 30),
+      hovermode = "closest"
+    )
+} else {
+  ggplot(extra_mile_df, aes(fy, beyond_mandate_cr)) +
+    geom_col(fill = "#5B5363") +
+    theme_minimal(base_family = "Segoe UI")
+}
+```
+
+*Hover over any bar or orange line point to view exact INR crore amounts and company counts.*
+
+It is also commendable that the government has been responsive to the dynamic ground situation. For example, CSR provisions related to the expenditure for impact assessment have been amended. Earlier, it allowed for a maximum of 5% of the total CSR spending or INR 50 lakhs, whichever was lower, for evaluating the impact of CSR projects. The 2020 amendment changed this provision to spending 2% of the total CSR expenditure or INR 50 lakhs, whichever is higher. This shift will get more funds in the impact analysis of big CSR projects, inducing a comprehensive analysis of their impact on beneficiaries. Similarly, the government in 2021 clarified that it is not mandatory for companies to conduct CSR activities only in their local areas. As shown later, this clause led to skewed contributions coming in and out from certain states.
+
+Like the journey of India's financial system, which took almost 7 decades to reach stability and align with global benchmarks, the CSR regulations too will take time to evolve fully
+
+## 5.2 Concerning trends in CSR which require policy reforms
+
+Figure 6 above shows the region-wise CSR expenditure since its inception. The eastern, central, and north-eastern regions have received the lowest CSR investments, which seems counter-intuitive as these are the regions that require higher investments given their historical neglect. Furthermore, this trend has played out consistently over the last 9 years, as shown in the Figure 7 below.
+
+::: {.callout-note title="Multi-State Allocation Assumption"}
+Data across states have been equally divided among states (for example, INR 1 crore across 2 states is assumed as INR 50 lakhs per state) where exact state-wise breakdowns were not available in raw filings.
+:::
+
+```{r fig6-region-table}
+region_tbl <- tibble(
+  Region = c("North", "West", "Central", "East", "North-East", "South"),
+  States = c(
+    "Jammu & Kashmir, Ladakh, Punjab, Haryana, Himachal Pradesh, Uttarakhand, Delhi, Uttar Pradesh",
+    "Rajasthan, Gujarat, Maharashtra",
+    "Madhya Pradesh, Chhattisgarh",
+    "Bihar, Jharkhand, West Bengal, Odisha",
+    "Sikkim, Assam, Arunachal Pradesh, Nagaland, Manipur, Mizoram, Tripura, Meghalaya",
+    "Andhra Pradesh, Telangana, Karnataka, Kerala, Tamil Nadu"
+  ),
+  `CSR Amount Spent (INR crores)` = c(20935.00, 45658.00, 5059.00, 11851.00, 3176.00, 33003.00),
+  `Proportion of CSR Spent (%)` = c(17, 38, 4, 10, 3, 28)
+)
+
+make_report_table(region_tbl, page_size = 6)
+```
+
+```{r fig7-region-year, fig.height=6.2}
+region_yr_df <- tribble(
+  ~fy,        ~PAN_India, ~West, ~South, ~North, ~East, ~Central,
+  "2014-15",  46,         21,    15,     8,      6,     4,
+  "2015-16",  33,         22,    21,     11,     9,     4,
+  "2016-17",  35,         26,    18,     11,     6,     4,
+  "2017-18",  36,         25,    18,     10,     6,     5,
+  "2018-19",  36,         25,    19,     11,     7,     2,
+  "2019-20",  42,         21,    17,     10,     6,     4,
+  "2020-21",  43,         22,    16,     10,     5,     4,
+  "2021-22",  27,         29,    18,     15,     6,     5,
+  "2022-23",  23,         29,    20,     14,     8,     6
+)
+
+fy_order <- rev(region_yr_df$fy)
+
+if (has_plotly) {
+  fig7 <- plot_ly(
+    type = "bar",
+    orientation = "h",
+    font = list(family = "Segoe UI", size = 12, color = "#1E293B")
+  )
+
+  region_specs <- list(
+    list(col = "PAN_India", name = "PAN India", color = "#FA4616", txt_col = "white"),
+    list(col = "West",      name = "West",      color = "#383142", txt_col = "white"),
+    list(col = "South",     name = "South",     color = "#B87A96", txt_col = "white"),
+    list(col = "North",     name = "North",     color = "#F7B2B7", txt_col = "#0F172A"),
+    list(col = "East",      name = "East",      color = "#BDBDBD", txt_col = "#0F172A"),
+    list(col = "Central",   name = "Central",   color = "#9AA6B8", txt_col = "#0F172A")
+  )
+
+  for (sp in region_specs) {
+    vals <- region_yr_df[[sp$col]]
+    lbls <- ifelse(vals >= 4, paste0("<b>", vals, "</b>"), "")
+    fig7 <- fig7 |>
+      add_trace(
+        y = region_yr_df$fy,
+        x = vals,
+        name = sp$name,
+        marker = list(color = sp$color, line = list(color = "white", width = 1)),
+        text = lbls,
+        textposition = "inside",
+        insidetextanchor = "middle",
+        insidetextfont = list(color = sp$txt_col, size = 12, family = "Segoe UI"),
+        hovertemplate = paste0(
+          "<b>FY %{y}</b> — <b>", sp$name, "</b><br>Share: <b>%{x}%</b><extra></extra>"
+        )
+      )
+  }
+
+  fig7 |>
+    layout(
+      barmode = "stack",
+      title = list(
+        text = "<b>Figure 7: Region-wise and Year-wise CSR spending</b>",
+        x = 0.5,
+        xanchor = "center",
+        y = 0.97,
+        font = list(size = 17)
+      ),
+      showlegend = TRUE,
+      legend = list(
+        orientation = "h",
+        x = 0.5,
+        xanchor = "center",
+        y = 1.13,
+        yanchor = "bottom",
+        font = list(size = 12)
+      ),
+      xaxis = list(title = "Percentage CSR Spend", range = c(0, 100), ticksuffix = "%"),
+      yaxis = list(title = NULL, categoryorder = "array", categoryarray = fy_order),
+      margin = list(t = 125, b = 70, l = 90, r = 30),
+      hovermode = "closest"
+    )
+} else {
+  ggplot(region_yr_df |> pivot_longer(-fy, names_to = "reg", values_to = "pct"), aes(pct, fy, fill = reg)) +
+    geom_col() +
+    theme_minimal(base_family = "Segoe UI")
+}
+```
+
+*Hover over any colored segment to inspect exact regional CSR percentages by financial year.*
+
+
+Additionally, more than one-third (35%) of the CSR funds are allocated for projects with pan-India scope, i.e., projects spanning more than one state, as seen in Figure 7. In fact, the share of pan-India CSR has remained the highest though there is a declining trend in the last 2 years. Concomitantly, the highest gain has been in the Western region followed by the Northern region (from 10 to 15%). There have been marginal increases in Eastern and Central regions as well.
+
+Deeper insights into this imbalance are also brought out by examining the flow of CSR funds across states. Figure 8 below tracks the CSR expenditure of the top 6 states having the highest contribution of CSR in the national purse.
+
+Figure 8 is a Sankey diagram that throws light on the fact that most companies fund CSR projects in their HQ state or pan-India projects. For instance, companies with HQ in Maharashtra contributed INR 68,164 crores as CSR from 2014 to 2023. Of this, 46% (INR 31,224 crores) has gone to pan-India projects, while 37 % (INR 25,044) is within Maharashtra. Overall, Maharashtra received INR 28,591 crores, as shown in the figure. Similarly, Delhi, which has contributed an amount of INR 26,344 crores to CSR, has spent 51 % of it on pan-India projects. The right side of the diagram also gives an idea of the states that have received the most CSR funds.
+
+```{r fig8-sankey-interactive, fig.height=8.2}
+sankey_mat <- tribble(
+  ~hq_state,     ~PAN_India, ~Maharashtra, ~Gujarat, ~Rajasthan, ~Uttar_Pradesh, ~Karnataka, ~Odisha, ~Tamil_Nadu, ~Andhra_Pradesh, ~Delhi, ~Madhya_Pradesh,
+  "Maharashtra", 31224,      25044,        2315,     1780,       1406,           1114,       1105,    981,         939,            932,    684,
+  "Delhi",       13444,      1163,         819,      767,        2477,           414,        503,     597,         1074,           4429,   306,
+  "Gujarat",     4170,       1250,         5887,     212,        78,             70,         156,     70,          203,            84,     116,
+  "Karnataka",   3450,       754,          127,      129,        290,            8706,       161,     336,         245,            430,    45,
+  "Tamil Nadu",  2445,       226,          53,       92,         52,             314,        56,      6191,        245,            430,    23,
+  "Telangana",   1731,       154,          62,       30,         34,             194,        31,      135,         330,            152,    35
+)
+
+hq_totals <- sankey_mat |>
+  pivot_longer(cols = -hq_state, names_to = "rec", values_to = "val") |>
+  group_by(hq_state) |>
+  summarise(tot_hq = sum(val), .groups = "drop")
+
+rec_totals <- sankey_mat |>
+  pivot_longer(cols = -hq_state, names_to = "rec_raw", values_to = "val") |>
+  mutate(recipient = gsub("_", " ", rec_raw)) |>
+  group_by(recipient) |>
+  summarise(tot_rec = sum(val), .groups = "drop")
+
+flows_long <- sankey_mat |>
+  pivot_longer(
+    cols = -hq_state,
+    names_to = "recipient_raw",
+    values_to = "inr_cr"
+  ) |>
+  mutate(recipient = gsub("_", " ", recipient_raw)) |>
+  left_join(hq_totals, by = "hq_state") |>
+  left_join(rec_totals, by = "recipient") |>
+  mutate(
+    src_node = paste0(hq_state, " HQ (", format(tot_hq, big.mark = ","), ")"),
+    dst_node = paste0(recipient, " (", format(tot_rec, big.mark = ","), ")"),
+    link_color = case_when(
+      hq_state == "Maharashtra" ~ "rgba(250, 70, 22, 0.28)",
+      hq_state == "Delhi"       ~ "rgba(56, 49, 66, 0.28)",
+      hq_state == "Gujarat"     ~ "rgba(184, 122, 150, 0.30)",
+      hq_state == "Karnataka"   ~ "rgba(15, 118, 110, 0.28)",
+      hq_state == "Tamil Nadu"  ~ "rgba(100, 116, 139, 0.28)",
+      TRUE                      ~ "rgba(148, 163, 184, 0.30)"
+    ),
+    hover_txt = paste0(
+      "<b>", hq_state, " HQ</b> → <b>", recipient, "</b><br>",
+      "CSR Flow: <b>INR ", format(inr_cr, big.mark = ","), " crores</b>"
+    )
+  )
+
+nodes_vec <- unique(c(flows_long$src_node, flows_long$dst_node))
+node_idx  <- setNames(seq_along(nodes_vec) - 1L, nodes_vec)
+node_cols <- ifelse(grepl("HQ", nodes_vec), "#0F766E", "#475569")
+
+if (has_plotly) {
+  plot_ly(
+    type = "sankey",
+    height = 820,
+    orientation = "h",
+    arrangement = "snap",
+    node = list(
+      label = nodes_vec,
+      color = node_cols,
+      pad = 28,
+      thickness = 22,
+      line = list(color = "#1E293B", width = 0.8)
+    ),
+    link = list(
+      source = unname(node_idx[flows_long$src_node]),
+      target = unname(node_idx[flows_long$dst_node]),
+      value  = flows_long$inr_cr,
+      color  = flows_long$link_color,
+      label  = flows_long$hover_txt,
+      hovertemplate = "%{label}<extra></extra>"
+    )
+  ) |>
+    layout(
+      title = list(
+        text = "<b>Figure 8: Flow of CSR across states (2014–23, INR crores)</b>",
+        x = 0,
+        xanchor = "left",
+        y = 0.97,
+        font = list(size = 17)
+      ),
+      font = list(size = 12.5, color = "#0F172A"),
+      margin = list(t = 90, b = 40, l = 20, r = 20)
+    )
+} else {
+  knitr::include_graphics("assets/fig8.jpg")
+}
+```
+
+*Interactive Sankey: Hover over any flow band or state node to see exact CSR transfers (in INR crores) from HQ state to recipient state or Pan India.*
+
+The above figure shows that small states and UTs have received the least CSR funds. These skewed trends in the regional distribution brought out by the above charts are mostly attributable to the local area preference clause in the CSR policy, which states that “the company needs to give preference to the local area and areas around which it operates, for spending the amount earmarked for CSR activities”.
+
+```{r fig9-least-csr, fig.height=5.8}
+# Note: Separate "Rest of India" data is not present in Figure 9 / attached tables;
+# add a row here if you want to include it once you have the exact figure.
+least_csr_df <- tribble(
+  ~state_ut,                   ~approx_cr, ~col_hex,
+  "Lakshadweep",               6.2,        "#6C8EAD",
+  "Andaman & Nicobar Islands", 19.8,       "#355C63",
+  "Mizoram",                   24.2,       "#F5B700",
+  "Ladakh",                    27.6,       "#B8CFD6",
+  "Nagaland",                  42.5,       "#8D99AE",
+  "Puducherry",                77.4,       "#B5B5B5",
+  "Daman & Diu",               81.8,       "#F7B2B7",
+  "Tripura",                   84.6,       "#B87A96",
+  "Dadra & Nagar Haveli",      114.2,      "#383142",
+  "Sikkim",                    123.0,      "#FA4616"
+)
+
+if (has_plotly) {
+  plot_ly(
+    least_csr_df,
+    font = list(family = "Segoe UI", size = 12, color = "#1E293B")
+  ) |>
+    add_segments(
+      x = 0,
+      xend = ~approx_cr,
+      y = ~factor(state_ut, levels = state_ut),
+      yend = ~factor(state_ut, levels = state_ut),
+      line = list(color = ~col_hex, width = 6),
+      showlegend = FALSE,
+      hoverinfo = "skip"
+    ) |>
+    add_markers(
+      x = ~approx_cr,
+      y = ~factor(state_ut, levels = state_ut),
+      marker = list(color = ~col_hex, size = 15, line = list(color = "white", width = 1.2)),
+      showlegend = FALSE,
+      hovertemplate = "<b>%{y}</b><br>CSR funds received: <b>~INR %{x} crores</b><extra></extra>"
+    ) |>
+    add_text(
+      x = ~approx_cr + 4.5,
+      y = ~factor(state_ut, levels = state_ut),
+      text = ~paste0("<b>", approx_cr, "</b>"),
+      textposition = "middle right",
+      textfont = list(size = 12, color = "#0F172A", family = "Segoe UI"),
+      showlegend = FALSE,
+      hoverinfo = "skip"
+    ) |>
+    layout(
+      title = list(
+        text = "<b>Figure 9: States receiving the least CSR funds</b>",
+        x = 0.5,
+        xanchor = "center",
+        y = 0.97,
+        font = list(size = 17)
+      ),
+      xaxis = list(
+        title = "INR crores",
+        range = c(0, 145),
+        tickfont = list(size = 11)
+      ),
+      yaxis = list(
+        title = NULL,
+        tickfont = list(size = 11.5)
+      ),
+      margin = list(t = 95, b = 70, l = 190, r = 40),
+      hovermode = "closest"
+    )
+} else {
+  ggplot(least_csr_df, aes(x = approx_cr, y = factor(state_ut, levels = state_ut))) +
+    geom_segment(aes(x = 0, xend = approx_cr, yend = state_ut, color = col_hex), linewidth = 2.5) +
+    geom_point(aes(color = col_hex), size = 4.5) +
+    geom_text(aes(x = approx_cr + 4, label = approx_cr), hjust = 0, fontface = "bold", size = 3.5, family = "Segoe UI") +
+    xlim(0, 145) +
+    labs(x = "INR crores", y = NULL) +
+    theme_minimal(base_size = 13, base_family = "Segoe UI")
+}
+```
+
+*Hover over any state or union territory marker to inspect its approximate CSR funds received in INR crores.*
+
+
+The irony is that the effect of this clause is also felt by the government’s priority projects, such as NITI Aayog’s Aspirational Districts program. The core idea was to improve the socio-economic conditions in the 100 most backward districts of India, which could have given the country’s overall development a big boost. An obvious pre-requisite to achieving this progress was a convergence of different government schemes, and as such, CSR could have played a key role given the thin spread of government funds across schemes and regions. However, the estimated amount of CSR spent in these districts is only 2.5% (INR 4594 crores) of the entire purse. Additionally, as Figure 10 below shows, half of the total CSR funds to the mapped aspirational districts has been in 7 states, including Madhya Pradesh (INR 605.26 crores, 9.8%), Andhra Pradesh & Telangana (INR 386 crores, 8.4%), and Jharkhand (INR 610 crores, 7.1%). This is a missed opportunity for effective investment of scarce funds to catalyse India’s SDG progress.
+
+```{r fig10-aspirational-map, fig.height=6.2}
+fig10_path <- "assets/fig10.png"
+
+if (file.exists(fig10_path)) {
+  raw_bytes <- readBin(fig10_path, "raw", file.info(fig10_path)$size)
+  b64 <- paste0("data:image/png;base64,", base64enc::base64encode(raw_bytes)) # or knitr::image_uri(fig10_path)
+  knitr::asis_output(sprintf(
+    '<figure class="figure"><img src="%s" class="img-fluid figure-img" alt="Figure 10: Aspirational Districts CSR map"></figure>',
+    knitr::image_uri(fig10_path)
+  ))
+} else {
+  stop("Figure 10 image not found at: ", normalizePath(fig10_path, mustWork = FALSE))
+}
+```
+
+*Static map graphic (Figure 10): CSR spending across states with NITI Aayog's Aspirational Districts.*
+
+::: {.callout-note title="Policy Takeaway"}
+While overall CSR amounts and above-mandate participation have expanded since Section 135, spending remains concentrated in industrialized regions and HQ states—reinforcing why complementary mechanisms and closer causal scrutiny of enforcement rules matter.
+:::

@@ -1,0 +1,93 @@
+---
+title: "8. Comparison"
+subtitle: "Contrasting CSR, Development Impact Bonds (DIBs), and the Social Stock Exchange (SSE)"
+format:
+  html:
+    theme: litera
+    css: styles.css
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-summary: "Show R Code"
+    smooth-scroll: true
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+library(tibble)
+library(knitr)
+
+has_reactable <- requireNamespace("reactable", quietly = TRUE)
+if (has_reactable) library(reactable)
+
+make_report_table <- function(df, page_size = 10) {
+  if (has_reactable) {
+    reactable(
+      df,
+      sortable = TRUE,
+      filterable = nrow(df) > 8,
+      striped = TRUE,
+      highlight = TRUE,
+      compact = FALSE,
+      defaultPageSize = page_size,
+      bordered = FALSE,
+      columns = list(
+        Aspect = colDef(
+          minWidth = 170,
+          style = list(fontWeight = "700", backgroundColor = "#f8fafc")
+        ),
+        CSR = colDef(minWidth = 220),
+        DIBs = colDef(minWidth = 220),
+        SSE = colDef(minWidth = 220)
+      )
+    )
+  } else {
+    kable(df)
+  }
+}
+```
+
+
+Building on the empirical trends and institutional deep dives in the preceding chapters, Table 2 synthesizes how India’s three primary social finance pathways—mandatory Corporate Social Responsibility (CSR), Development Impact Bonds (DIBs), and the Social Stock Exchange (SSE)—compare across six core structural and operational dimensions.
+
+```{r table2-instrument-comparison}
+comparison_tbl <- tribble(
+  ~Aspect, ~CSR, ~DIBs, ~SSE,
+  "Purpose",
+  "Mandatory corporate spending on public welfare projects",
+  "Outcomes-linked funding tool for targeted social outcomes",
+  "Capital raising via SEBI regulated exchanges",
+  "Nature of Funds",
+  "Mostly restricted – tied to specific activities, line items, geographies",
+  "Restricted to outcomes, but high flexibility in how outcomes are achieved",
+  "Mix of restricted and unrestricted funds possible; donors/investors may invest accordingly",
+  "Outcome Accountability",
+  "Impact assessment mandatory for projects ≥ ₹1 Cr by independent agency (since 2021)",
+  "Outcomes are contractual, verified periodically and externally; payments are ex-post based on results",
+  "Quarterly financial updates; mandated social audits every 3 years by NISM-certified assessors",
+  "Risk & Timing of Payment",
+  "Funds are disbursed by corporates upfront; financial accountability but not impact",
+  "Investors bear upfront risk; only repaid on results/achieved outcomes",
+  "Investors/donors provide funding upfront; no financial but social return (NPOs); both financial and social returns (for-profit social enterprises)",
+  "Scope of Innovation for social enterprise",
+  "Limited—due to predefined use of funds, low flexibility",
+  "High—allows flexibility in delivery models and iterative design; promotes experimentation",
+  "Medium to high—more flexibility than CSR, especially if unrestricted funds raised",
+  "Scalability & Incentives",
+  "Broad corporate base but impact can be limited and fragmented/skewed",
+  "Numbers growing but long-term scalability depends on ecosystem coordination and outcome funder availability; incentivises measurable outcomes",
+  "Institutional framework exists; potential to mainstream SSE with growing investor trust"
+)
+
+make_report_table(comparison_tbl, page_size = 6)
+```
+
+*Table 2: Contrasting the three social finance instruments on crucial aspects.*
+
+::: {.callout-note title="Synthesis Across Instruments"}
+CSR brings unmatched corporate scale but remains input-bound and geographically skewed; DIBs shift upfront risk and link capital strictly to verified outcomes; and the SSE institutionalizes transparent market access and standardized social audits for both non-profits and for-profit social enterprises.
+:::

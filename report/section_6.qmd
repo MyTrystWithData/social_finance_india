@@ -1,0 +1,203 @@
+---
+title: "6. Innovative Finance Instruments – Development Impact Bonds (DIBs)"
+subtitle: "Outcome-Linked Model, Advantages Over CSR, Global Landscape, and QEI DIB Case Study"
+format:
+  html:
+    theme: litera
+    css: styles.css
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-summary: "Show R Code"
+    smooth-scroll: true
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+library(tibble)
+library(dplyr)
+library(ggplot2)
+library(knitr)
+
+has_reactable <- requireNamespace("reactable", quietly = TRUE)
+has_plotly    <- requireNamespace("plotly", quietly = TRUE)
+if (has_reactable) library(reactable)
+if (has_plotly)    library(plotly)
+
+make_report_table <- function(df, page_size = 12) {
+  if (has_reactable) {
+    reactable(
+      df,
+      sortable = TRUE,
+      filterable = nrow(df) > 8,
+      striped = TRUE,
+      highlight = TRUE,
+      compact = TRUE,
+      defaultPageSize = page_size,
+      bordered = FALSE
+    )
+  } else {
+    kable(df)
+  }
+}
+```
+
+
+In earlier chapters, we explored the financial contributions of the government (centre and state) and the corporations within the realm of the social sector. Another key player in the funding landscape is the impact investor, who is beginning to make a difference through innovative tools such as Development Impact Bonds (DIBs) and Social Stock Exchange (SSEx). In countries like India, where there is a stark imbalance in funding to improve the quality of life, these instruments have introduced the much-needed innovation that increases public welfare funds without imposing any substantial burden on society. They are effective because they link private investment to developmental issues with measurable outcomes and also shift the risks that the public sector cannot shoulder [@care2021].
+
+## 6.1 Model
+
+DIBs are performance-based agreements that involve service providers, outcome funders, and risk investors to tackle social or environmental challenges. They are, in a way, a PPP model for the social sector where the upfront investment gets repaid based on the social enterprise achieving predetermined outcomes. Furthermore, the risk investors earn healthy returns based on the proportion of targets met. Figure 11 below illustrates this novel concept.
+
+```{r fig11-dib-model, fig.height=5.6}
+qmd_dir <- tryCatch(
+  dirname(knitr::current_input(dir = TRUE)),
+  error = function(e) getwd()
+)
+
+candidates <- c(
+  file.path(qmd_dir, "../assets/fig11.png"),
+  file.path(qmd_dir, "assets/fig11.png"),
+  "assets/fig11.png",
+  "../assets/fig11.png"
+)
+
+existing_paths <- candidates[file.exists(candidates)]
+
+if (length(existing_paths) > 0) {
+  knitr::include_graphics(existing_paths[1])
+} else {
+  stop(
+    "Figure 11 image not found. Checked:\n- ",
+    paste(normalizePath(candidates, mustWork = FALSE), collapse = "\n- ")
+  )
+}
+```
+
+*Model diagram (Figure 11): Performance-based DIB flow across Commissioner, Investors, Intermediary, Service Provider, Target Population, and Independent Evaluator. Source: (Care, 2021).*
+
+## 6.2 Advantages
+
+DIBs offer a compelling alternative to traditional channels like CSR and have clear advantages, as listed below.
+
+1. Social enterprises receive working capital upfront, freeing them from the constant search for funding. Their efforts focus on creating impact on the ground.
+2. There are minimal strings attached to the capital, thus allowing the social enterprises nearly full autonomy over their budgetary allocations. In contrast, CSR imposes various administrative and overhead expense limitations.
+3. For governments acting as outcome funders, DIBs reduce initial project risks since it is shouldered by the risk investor. Outcome funders only disburse the principal and interest once the agreed-upon impact metrics are met and verified by an independent evaluator.
+4. DIBs are generally free from regional or sectoral limitations, unlike CSR, which typically encourages companies to invest their CSR contributions in local communities and specific activities outlined in Schedule VII of the Companies Act 2013.
+5. The performance management framework in DIBs is significantly more robust than that of CSR. While recent amendments to CSR regulations have introduced impact assessments, the catch is that these are only mandatory for companies with CSR obligations exceeding INR 10 crore or for projects valued at INR 1 crore and above. Additionally, there is a cap of 5% (or INR 50 lakhs, whichever is lower) of the CSR budget allocated for the project. DIBs, on the other hand, face no such limitations on investment in technical rigour.
+6. Donors in DIBs can link funding to specific and measurable outcomes rather than only to inputs or activities in the intervention, as seen in CSR. This provides a fertile ground for innovation, too, as investors can experiment with new intervention models.
+
+## 6.3 Global Landscape
+
+The concept of DIBs started in the United Kingdom in 2010 and has been rapidly adopted by countries worldwide, including India. Educate Girls DIB, which was launched in India in 2015, was the world’s first DIB based on education. It improved the attendance of 15,000 girls in Rajasthan by 150% while improving their learning outcomes as evaluated by the independent agency IDinsight [@mishra2023]. Similarly, the Utkrisht Impact Bond is first of its kind in the world as it aims to cover up to 6 lakh pregnant ladies and newborns in Rajasthan for improved healthcare by accreditation of health facilities [@convergence2018]. Since 2014, there have been 259 impact bonds across 40 countries [@brookings2025], including Low-and-Middle-Income countries such as India, South Africa, Argentina, Colombia, Nigeria, Kenya etc. Some key global statistics related to these bonds are the average contract duration of 52 months, the average upfront capital of USD 3.18 million, and the total capital invested so far of USD 523.88 million [@brookings2025]. The sector-wise breakup is illustrated in Figure 12.
+
+```{r fig12-dib-sectors, fig.height=5.6}
+dib_sectors_df <- tribble(
+  ~sector,                          ~bonds_count, ~col_hex,
+  "Environment, WASH and Agriculture", 5,           "#94A3B8",
+  "Criminal Justice",                14,          "#64748B",
+  "Health",                          45,          "#475569",
+  "Education",                       46,          "#383142",
+  "Employment",                      70,          "#0F766E",
+  "Social Welfare",                  79,          "#FA4616"
+)
+
+if (has_plotly) {
+  plot_ly(
+    dib_sectors_df,
+    font = list(family = "Segoe UI", size = 12, color = "#1E293B")
+  ) |>
+    add_bars(
+      x = ~bonds_count,
+      y = ~factor(sector, levels = sector),
+      orientation = "h",
+      marker = list(color = ~col_hex),
+      text = ~paste0("<b>", bonds_count, "</b>"),
+      textposition = "outside",
+      textfont = list(size = 12, color = "#0F172A", family = "Segoe UI"),
+      hovertemplate = "<b>%{y}</b><br>Impact Bonds: <b>%{x}</b><extra></extra>"
+    ) |>
+    layout(
+      title = list(
+        text = "<b>Figure 12: Sector-wise Development Impact Bonds</b>",
+        x = 0.5,
+        xanchor = "center",
+        y = 0.97,
+        font = list(size = 17)
+      ),
+      xaxis = list(
+        title = "Number of Impact Bonds (1 icon = 1 bond in source)",
+        range = c(0, 90),
+        tickfont = list(size = 11)
+      ),
+      yaxis = list(
+        title = NULL,
+        tickfont = list(size = 11.5)
+      ),
+      margin = list(t = 95, b = 70, l = 225, r = 45),
+      hovermode = "closest"
+    )
+} else {
+  ggplot(dib_sectors_df, aes(x = bonds_count, y = factor(sector, levels = sector))) +
+    geom_col(aes(fill = col_hex), width = 0.65) +
+    geom_text(aes(label = bonds_count), hjust = -0.35, fontface = "bold", size = 3.6, family = "Segoe UI") +
+    scale_fill_identity() +
+    xlim(0, 90) +
+    labs(x = "Number of Impact Bonds", y = NULL) +
+    theme_minimal(base_size = 13, base_family = "Segoe UI")
+}
+```
+
+*Hover over any sector bar to inspect the number of impact bonds. Note: Social Welfare includes homelessness, poverty reduction, and child & family welfare. Source: (Brookings, 2025).*
+
+As can be seen, DIBs have another advantage in terms of sectoral focus. While traditional channels like CSR have focused on education and health, DIBs have made their mark in other sectors like social welfare, employment and even criminal justice, which is not seen in CSR.
+
+In India, the government is piloting this idea through the Skill Impact Bond, which is the first DIB in India to drive employment outcomes. It was launched in 2021; this USD 14.4 million DIB is skilling 50,000 youth (60% are women) and will help them secure jobs. Pioneered by the National Skill Development Corporation (NSDC), it is a unique PPP model with a consortium of partners like MSDF, JSW Foundation, HSBC, British Asian Trust (BAT), Dalberg, and Children’s Investment Fund Foundation [@nsdc2021].
+
+## 6.4 Case Study – Quality Education India DIB
+
+Another powerful advantage of DIBs is the potential for collaborations, mostly unseen in the CSR instrument. For instance, the Quality Education India DIB brought together multiple parties and diverse stakeholders (as shown below) in a collective leadership format.
+
+```{r qei-stakeholders-table}
+qei_stakeholders_tbl <- tribble(
+  ~Stakeholder, ~Name, ~Details,
+  "Implementing partners", "Gyan Shala", "Affordable private schools in urban slums in Gujarat",
+  "Implementing partners", "Kaivalya Education Foundation", "School leadership development program in Gujarat and Maharashtra",
+  "Implementing partners", "Pratham Infotech Foundation", "Personalised Adaptive Learning in Schools of Uttar Pradesh",
+  "Implementing partners", "Society for All Round Development (SARD)", "Intensive catch-up teaching to bridge learning gaps in New Delhi",
+  "Implementing partners", "Educational Initiatives", "Personalised Adaptive Learning in Schools of Uttar Pradesh",
+  "Risk Investor", "UBS Optimus Foundation", "Focuses on social return through traditional charitable giving and sustainable investing",
+  "Convener", "British Asian Trust", "Founded by His Majesty King Charles III in 2007, it specialises in the use of social finance to drive positive change.",
+  "Outcome Funder", "Michael & Susan Dell Foundation (MSDF)", "Transforms the lives of children living in urban poverty by improving their education, health and family economic stability.",
+  "Outcome Evaluator", "ConveGenius", "Measures learning to help every child achieve their potential",
+  "Performance Manager", "Dalberg", "A global consulting firm",
+  "Knowledge & Technical Partners", "Centre for Universal Education, Brookings, ECORYS, Tata Trusts, FCDO (UK Government)", "Supported the collaboration through knowledge and ironing out technical difficulties"
+)
+
+make_report_table(qei_stakeholders_tbl, page_size = 12)
+```
+
+*Table 1: Stakeholders of the Quality Education India DIB (combined from source tables). Source: Created by the author based on (British Asian Trust, 2025) and respective stakeholder websites.*
+
+This DIB focused on 200,000 students from Grades 1-8 across five states, ultimately leading to increased learning outcomes by 250 % (compared to the control group) in 4 years [@oxford2022]. Furthermore, the QEI DIB demonstrated that it is feasible to shift performance focus from the achievement of outputs to clearly defined outcomes at scale. Such collaborations and scale are not seen in the CSR regime. Furthermore, some of the learnings from India’s first education DIB (Educate Girls) have been incorporated into this DIB. For instance, the legal contracting process for the QEI DIB took 6 months, compared to 2 years for the Educate Girls DIB [@oxford2022]. This supports the idea that with each DIB project, time and associated costs can be reduced.
+
+## 6.5 Challenges
+
+There were three main challenges associated with QEI DIB.
+
+i. Considerable time and resources were spent on engaging the outcome funders: Traditionally, outcomes funders (like CSR) have a direct role in managing the implementing partners. However, in DIBs, they (MSDF in this case) received updates on progress and were part of the steering committee where decision-making happens. But Dalberg and UBS are responsible for direct management and feedback. This made the engagement process for the convener (BAT) harder as the outcome funder was new to this approach of social impact.
+
+ii. Financial challenges: The different stakeholders were from multiple countries. So the contract had forex risk as it had calculations in 3 currencies (US Dollars, British Pound, and INR). The dynamic difference in exchange rates between the currencies affected paramters such as cost per beneficiary. After much discussion and external consulting, the Convener (BAT) decided to cover up any funding gap due to appreciating value of INR against the USD. Given the foreign nature of investors in India’s social impact space, this instance becomes an important learning for future DIBs.
+
+iii. Striking a balance between technicality of investments and its attrativeness to the investors. UBS aimed at keeping the financial model straightforward, making it appealing, while MSDF wanted a technical model of assessment to ensure the outcomes are clearly measured. Furthermore, the implementing partners, including BAT, were concerned about using a complicated framework that narrowly focused on learning outcomes. Finally BAT, as the convener, did the heavylifting in chalking out an agreement which worked for all stakeholders.
+
+Another challenge, though it did not arise in this QEI case, is defining outcomes as they have to be quantified. This part is often hard to do in complex social issues and funders fall back on the output parameters. For example, projects in health, sanitation, and waste management sectors will fit in perfectly with the DIB mechanism as they offer offer clearly defined, measurable outcomes. However, research around causal pathways, related performance metrics, and pilot projects can clear these clouds to a practical extent.
+
+In summary, DIBs are gaining attention globally and proving their worth in briging a measurable change, but still in the early stages of developing into a popular finance tool like CSR. Donors are showing increased interest in getting involved as there is a growing appetite for risk-taking, a characteristic of any social innovation. Another positive sign from India’s perspective is the involvement of the Central Government in this instrument for improving the employability of its youth, a national priority. Given these trends, the number of DIBs will grow both nationally and internationally. Crucial recommendations to further improve this innovative financial instrument are mentioned in the final chapter.
+
+::: {.callout-note title="Takeaway on DIBs"}
+Development Impact Bonds align upfront working capital, autonomy, and rigorous outcome verification—complementing traditional CSR where measurable targets and multi-stakeholder governance fit, despite structuring, contracting, and forex complexities.
+:::

@@ -1,0 +1,3 @@
+link-citations: true
+filters:
+  - ../link_to_refs.lua

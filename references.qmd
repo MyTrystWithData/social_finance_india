@@ -1,0 +1,22 @@
+---
+title: "References"
+bibliography: references.bib
+nocite: |
+  @*
+format:
+  html:
+    theme: litera
+    css: report/styles.css
+    toc: false
+---
+
+<style>
+#refs {
+  display: block !important;
+}
+</style>
+
+All sources cited across the report are compiled below in alphabetical order.
+
+::: {#refs}
+:::

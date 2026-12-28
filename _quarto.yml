@@ -2,10 +2,74 @@ project:
   type: website
   output-dir: docs
   execute-dir: project
+  render:
+    - index.qmd
+    - report/*.qmd
+    - references.qmd
+  post-render:
+    - powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/rewrite_cite_links.ps1
 
 website:
-  title: "The Future of Social Finance beyond CSR"
+  title: "Social Finance in India"
+  page-navigation: true
   navbar:
+    background: "#0f3d3e"
+    foreground: "#f8f5ee"
     left:
       - href: index.qmd
-        text: Report
+        text: Overview
+      - text: Sections
+        menu:
+          - href: report/section_1.qmd
+            text: "1. Introduction & Rationale"
+          - href: report/section_2.qmd
+            text: "2. Literature Review"
+          - href: report/section_3.qmd
+            text: "3. Methodology & Data"
+          - href: report/section_4.qmd
+            text: "4. Social Sector Expenditures"
+          - href: report/section_5.qmd
+            text: "5. Corporate Social Responsibility (CSR)"
+          - href: report/section_6.qmd
+            text: "6. Development Impact Bonds (DIBs)"
+          - href: report/section_7.qmd
+            text: "7. Social Stock Exchange (SSE)"
+          - href: report/section_8.qmd
+            text: "8. Comparison"
+          - href: report/section_9.qmd
+            text: "9. Policy Recommendations"
+          - href: report/section_10.qmd
+            text: "10. Causal Inference Analysis"
+      - href: references.qmd
+        text: References
+  sidebar:
+    title: "Sections"
+    style: docked
+    background: "#f3efe6"
+    border: true
+    contents:
+      - index.qmd
+      - section: "Part I: Context & CSR"
+        contents:
+          - report/section_1.qmd
+          - report/section_2.qmd
+          - report/section_3.qmd
+          - report/section_4.qmd
+          - report/section_5.qmd
+      - section: "Part II: Instruments & Evaluation"
+        contents:
+          - report/section_6.qmd
+          - report/section_7.qmd
+          - report/section_8.qmd
+          - report/section_9.qmd
+          - report/section_10.qmd
+      - references.qmd
+
+format:
+  html:
+    theme: cosmo
+    css: report/styles.css
+    toc: true
+
+bibliography: references.bib
+link-citations: true

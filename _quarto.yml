@@ -71,3 +71,9 @@ format:
 
 bibliography: references.bib
 link-citations: true
+
+/* Hide empty citation blocks on individual report sections */
+#refs:empty,
+section.appendix.footnotes:empty {
+  display: none;
+}
